@@ -1,36 +1,52 @@
-# SIGNOVA — ASL to Ilocano Speech & Text Translator GUI (Simulation)
+# SIGNOVA — ASL to English & Ilocano Speech Translator
 
-A touch-first, **video-free Vue 3 + Tailwind CSS v4 + Pinia** graphical user interface for the **SIGNOVA** thesis project: translating **American Sign Language (ASL)** into **Ilocano speech and text** on a Raspberry Pi 4B, Raspberry Pi Camera Module 3, and IPS DSI Touchscreen.
-
-> **Current Phase: Laptop Simulation Only**
-> The camera and MediaPipe hand sensor run silently in the background with **no video preview of the signer** on screen — 100% of the GUI is dedicated to the translated Ilocano text and speech output.
+Real-time **American Sign Language (ASL) → Grammatical English & Ilocano Text + Automatic Ilocano Speech** application powered by a trained **311-class `SIGNOVA_Unified_311`** Keras neural model (`WLASL 100 + GISLR 250`), MediaPipe 21-point hand tracking, FastAPI, and Vue 3.
 
 ---
 
 ## Quick Start
 
-```bash
-npm install
-npm run dev
+Double-click **`start_signova.bat`**, or run in two terminals:
+
+```powershell
+npm run server   # Starts Keras 311-class AI + Grammatical Ilocano + Neural TTS backend (port 8010)
+npm run dev      # Starts Vue 3 GUI at http://localhost:5173/
 ```
 
-Open `http://localhost:5173/` in Chrome or Edge.
+Open **http://localhost:5173/** in Chrome or Edge and allow camera access.
 
 ---
 
-## Open-Source Datasets Loaded Dynamically (`public/datasets/`)
+## Project Structure
 
-- **How2Sign (`how2sign_realigned_test.csv`)**: **2,357** real continuous ASL sentences (`aipieces/How2Sign`, CC BY-NC 4.0)
-- **WLASL v0.3 (`wlasl_2000.json`)**: **2,000** official word-level ASL glosses (`dxli94/WLASL`, C-UDA)
-- **Kaikki / Wiktionary Ilocano (`kaikki_ilocano_lexicon.json`)**: **2,088** offline English → Ilocano entries with IPA pronunciations (`kaikki.org`, CC BY-SA 4.0)
-- **Dynamic Full-Sentence Translator**: Hybrid offline Kaikki lexicon + live open MyMemory (`en → ilo`) API with `localStorage` caching and offline token fallback
-- **In-App CSV/TSV/JSON Importer**: Load larger How2Sign splits (e.g., `how2sign_realigned_train.csv`), raw `WLASL_v0.3.json`, or custom ASL datasets right inside the **ASL Dataset** tab
-
----
-
-## Key GUI Features
-
-- **Pure Ilocano Translation Display (Zero Signer Video)**: Full-width, auto-scaling Ilocano typography, optional IPA pronunciation, optional English/ASL reference subtitle (off by default), animated audio waveform, and oversized touchscreen buttons (`Speak Ilocano / Stop`, `Undo`, `Clear`).
-- **Silent Background Hand Sensor**: Uses `@mediapipe/tasks-vision` locally (`public/mediapipe/`) on an invisible off-screen video element so the GUI stays distraction-free while still responding to live signs.
-- **IPS DSI Touchscreen Viewport Previews**: Preview `Full Laptop`, `7" IPS DSI (1024×600)`, and `5"/7" DSI (800×480)` frames from the Laptop Simulation Control Deck.
-- **Accessibility & History Logging**: Dark Anti-Glare, Light Daylight, and High-Contrast themes + timestamped History with speech replay and CSV/JSON export.
+```text
+Signova/
+├── backend/
+│   ├── signova_server.py          # FastAPI Keras inference (311 signs) + Edge Neural Ilocano TTS
+│   └── sentence_translator.py     # ASL gloss array -> Grammatical English -> Grammatical Ilocano
+├── models/
+│   ├── signova_unified.keras      # Trained 311-class SIGNOVA_Unified_311 model (55.8% Top-1 / 84.0% Top-5)
+│   ├── signova_unified_labels.json
+│   ├── evaluation_report.txt
+│   └── training_curves.png
+├── public/
+│   ├── datasets/
+│   │   ├── ilocano_verified_corpus.json   # 553 verified Ilocano entries (311/311 signs covered)
+│   │   └── kaikki_ilocano_lexicon.json    # 2,088 offline En->Ilo fallback entries
+│   └── mediapipe/                         # Local MediaPipe HandLandmarker model + WASM runtime
+├── src/
+│   ├── App.vue                            # Clean 2-column layout (Webcam + Translation + History)
+│   ├── components/
+│   │   ├── CameraSensor.vue               # Live webcam + Hand Tracker HUD + continuous sign capture
+│   │   ├── TranslationPanel.vue           # Ongoing sign array + English & Ilocano text + Auto TTS
+│   │   ├── HistoryView.vue                # Full-sentence history with 1-click Ilocano speech replay
+│   │   └── TopBar.vue                     # Minimal header (AI status, Auto-TTS, Mute, Theme)
+│   ├── services/
+│   │   ├── handTrackerService.js          # Browser MediaPipe HandLandmarker
+│   │   ├── neuralModelService.js          # FastAPI client (/api/predict, /api/translate-sentence, /api/tts)
+│   │   ├── speechService.js               # Neural Filipino/Ilocano TTS + offline Web Speech fallback
+│   │   ├── ilocanoTranslator.js           # Offline Ilocano lexicon fallback
+│   │   └── aslClassifier.js               # Offline handshape fallback when backend is stopped
+│   └── stores/signovaStore.js             # Continuous signing array & sentence pipeline state
+└── start_signova.bat                      # One-click Windows launcher
+```

@@ -5,3 +5,7 @@ dist-ssr
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+.keras_cache/
+__pycache__/
+*.py[cod]
+~$*

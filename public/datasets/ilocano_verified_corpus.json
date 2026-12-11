@@ -1,368 +1,2259 @@
 {
   "name": "SIGNOVA Verified Ilocano Core Corpus",
-  "version": "1.1.0",
-  "description": "High-accuracy, natural Ilocano translations covering high-frequency ASL-LEX 2.0 (signdata.csv) signs, WLASL vocabulary, and everyday conversational ASL phrases. Loaded dynamically at runtime for < 1 ms offline translation.",
+  "version": "1.3.0",
+  "description": "High-accuracy, natural Ilocano translations covering all 311 trained SIGNOVA Unified signs (WLASL100 + GISLR250), ASL-LEX 2.0, and everyday ASL phrases for < 1 ms offline translation.",
   "entries": {
-    "hello": { "ilocano": "Kumusta!", "ipa": "/kuˈmusta/" },
-    "hi": { "ilocano": "Kumusta!", "ipa": "/kuˈmusta/" },
-    "hi!": { "ilocano": "Kumusta!", "ipa": "/kuˈmusta/" },
-    "good morning": { "ilocano": "Naimbag a bigat", "ipa": "/na.imˈbaɡ a ˈbiɡat/" },
-    "good afternoon": { "ilocano": "Naimbag a malem", "ipa": "/na.imˈbaɡ a ˈmalɛm/" },
-    "good evening": { "ilocano": "Naimbag a rabii", "ipa": "/na.imˈbaɡ a raˈbi.i/" },
-    "good night": { "ilocano": "Naimbag a rabii", "ipa": "/na.imˈbaɡ a raˈbi.i/" },
-    "goodbye": { "ilocano": "Agpakadaakon", "ipa": "/aɡpakaˈda.akon/" },
-    "bye": { "ilocano": "Agpakadaakon", "ipa": "/aɡpakaˈda.akon/" },
-    "how are you": { "ilocano": "Kumusta ka?", "ipa": "/kuˈmusta ka/" },
-    "how are you?": { "ilocano": "Kumusta ka?", "ipa": "/kuˈmusta ka/" },
-    "how": { "ilocano": "Kasano", "ipa": "/kaˈsano/" },
-    "fine": { "ilocano": "Naimbagak met", "ipa": "/na.imbaˈɡak mɛt/" },
-    "i am fine": { "ilocano": "Naimbagak met", "ipa": "/na.imbaˈɡak mɛt/" },
-    "good": { "ilocano": "Naimbag", "ipa": "/na.imˈbaɡ/" },
-    "better": { "ilocano": "Nasaysayaat", "ipa": "/nasaj.saˈja.at/" },
-    "bad": { "ilocano": "Dakes", "ipa": "/daˈkɛs/" },
-    "thank you": { "ilocano": "Agyamanak", "ipa": "/aɡjamaˈnak/" },
-    "thanks": { "ilocano": "Agyamanak", "ipa": "/aɡjamaˈnak/" },
-    "thank you very much": { "ilocano": "Agyamanak unay", "ipa": "/aɡjamaˈnak uˈnaj/" },
-    "welcome": { "ilocano": "Awan aniamanna", "ipa": "/aˈwan anjaˈmanna/" },
-    "you are welcome": { "ilocano": "Awan aniamanna", "ipa": "/aˈwan anjaˈmanna/" },
-    "please": { "ilocano": "Pangngaasim man", "ipa": "/paŋŋaˈasim man/" },
-    "sorry": { "ilocano": "Pakawanennak", "ipa": "/pakawaˈnɛnnak/" },
-    "excuse me": { "ilocano": "Dispensarennak", "ipa": "/dispɛnsaˈrɛnnak/" },
-    "yes": { "ilocano": "Wen", "ipa": "/wɛn/" },
-    "no": { "ilocano": "Saan", "ipa": "/saˈan/" },
-    "not": { "ilocano": "Saan", "ipa": "/saˈan/" },
-    "maybe": { "ilocano": "Siguro", "ipa": "/siˈɡuɾo/" },
-    "oh i see": { "ilocano": "Ay, kasta gayam", "ipa": "/aj kasˈta ɡaˈjam/" },
-    "love": { "ilocano": "Ayat", "ipa": "/ˈajat/" },
-    "i love you": { "ilocano": "Ay-ayatenka", "ipa": "/aj.ajaˈtɛnka/" },
-    "help": { "ilocano": "Tulong", "ipa": "/ˈtuloŋ/" },
-    "please help me": { "ilocano": "Tulongannak man", "ipa": "/tuloŋanˈnak man/" },
-    "understand": { "ilocano": "Maawatan", "ipa": "/ma.aˈwatan/" },
-    "i understand": { "ilocano": "Maawatak", "ipa": "/ma.awaˈtak/" },
-    "i do not understand": { "ilocano": "Diak maawatan", "ipa": "/djak ma.aˈwatan/" },
-    "dont know": { "ilocano": "Diak ammo", "ipa": "/djak ˈammo/" },
-    "don't know": { "ilocano": "Diak ammo", "ipa": "/djak ˈammo/" },
-    "dont like": { "ilocano": "Diak kayat", "ipa": "/djak kaˈjat/" },
-    "don't like": { "ilocano": "Diak kayat", "ipa": "/djak kaˈjat/" },
-    "wait": { "ilocano": "Agurayka", "ipa": "/aɡuˈrajka/" },
-    "please wait": { "ilocano": "Agurayka biit", "ipa": "/aɡuˈrajka biˈit/" },
-    "stop": { "ilocano": "Agsardeng", "ipa": "/aɡsaɾˈdɛŋ/" },
-    "go": { "ilocano": "Mapan", "ipa": "/maˈpan/" },
-    "come": { "ilocano": "Umayka", "ipa": "/uˈmajka/" },
-    "you": { "ilocano": "Sika", "ipa": "/siˈka/" },
-    "me": { "ilocano": "Siak", "ipa": "/siˈak/" },
-    "i": { "ilocano": "Siak", "ipa": "/siˈak/" },
-    "we": { "ilocano": "Datayo", "ipa": "/daˈtajo/" },
-    "they": { "ilocano": "Isuda", "ipa": "/isuˈda/" },
-    "he": { "ilocano": "Isuna", "ipa": "/isuˈna/" },
-    "she": { "ilocano": "Isuna", "ipa": "/isuˈna/" },
-    "this/it": { "ilocano": "Daytoy", "ipa": "/dajˈtoj/" },
-    "this": { "ilocano": "Daytoy", "ipa": "/dajˈtoj/" },
-    "that": { "ilocano": "Daydiay", "ipa": "/dajˈdjaj/" },
-    "deaf": { "ilocano": "Tuleng", "ipa": "/tuˈlɛŋ/" },
-    "water": { "ilocano": "Danum", "ipa": "/daˈnum/" },
-    "food": { "ilocano": "Makan", "ipa": "/maˈkan/" },
-    "eat": { "ilocano": "Mangan", "ipa": "/maˈŋan/" },
-    "drink": { "ilocano": "Uminom", "ipa": "/umiˈnom/" },
-    "hungry": { "ilocano": "Mabisin", "ipa": "/mabiˈsin/" },
-    "thirsty": { "ilocano": "Mawaw", "ipa": "/maˈwaw/" },
-    "sleep": { "ilocano": "Maturog", "ipa": "/matuˈɾoɡ/" },
-    "bed": { "ilocano": "Kama", "ipa": "/ˈkama/" },
-    "tired": { "ilocano": "Nabannog", "ipa": "/nabanˈnoɡ/" },
-    "sick": { "ilocano": "Masakit", "ipa": "/masaˈkit/" },
-    "pain": { "ilocano": "Nasakit", "ipa": "/nasaˈkit/" },
-    "hurt": { "ilocano": "Nasakit", "ipa": "/nasaˈkit/" },
-    "doctor": { "ilocano": "Doktor", "ipa": "/dokˈtoɾ/" },
-    "hospital": { "ilocano": "Ospital", "ipa": "/ospiˈtal/" },
-    "medicine": { "ilocano": "Agas", "ipa": "/ˈaɡas/" },
-    "emergency": { "ilocano": "Emerhensia", "ipa": "/ɛmɛɾˈhɛnsja/" },
-    "bathroom": { "ilocano": "Banio", "ipa": "/ˈbanjo/" },
-    "restroom": { "ilocano": "Banio", "ipa": "/ˈbanjo/" },
-    "where is the restroom?": { "ilocano": "Sadino ti banio?", "ipa": "/saˈdino ti ˈbanjo/" },
-    "what is your name?": { "ilocano": "Ania ti naganmo?", "ipa": "/ˈanja ti naˈɡanmo/" },
-    "name": { "ilocano": "Nagan", "ipa": "/naˈɡan/" },
-    "what": { "ilocano": "Ania", "ipa": "/ˈanja/" },
-    "w.h.a.t": { "ilocano": "Ania?", "ipa": "/ˈanja/" },
-    "who": { "ilocano": "Sino", "ipa": "/ˈsino/" },
-    "where": { "ilocano": "Sadino", "ipa": "/saˈdino/" },
-    "when": { "ilocano": "Kaano", "ipa": "/kaˈano/" },
-    "why": { "ilocano": "Apay", "ipa": "/ˈapaj/" },
-    "parents": { "ilocano": "Nagannak", "ipa": "/naɡanˈnak/" },
-    "mother": { "ilocano": "Nanang", "ipa": "/ˈnanaŋ/" },
-    "mom": { "ilocano": "Nanang", "ipa": "/ˈnanaŋ/" },
-    "father": { "ilocano": "Tatang", "ipa": "/ˈtataŋ/" },
-    "dad": { "ilocano": "Tatang", "ipa": "/ˈtataŋ/" },
-    "family": { "ilocano": "Pamilia", "ipa": "/paˈmilja/" },
-    "friend": { "ilocano": "Gayyem", "ipa": "/ɡajˈjɛm/" },
-    "brother": { "ilocano": "Kabsat a lalaki", "ipa": "/kabˈsat a laˈlaki/" },
-    "sister": { "ilocano": "Kabsat a babai", "ipa": "/kabˈsat a baˈba.i/" },
-    "boy": { "ilocano": "Ubing a lalaki", "ipa": "/uˈbiŋ a laˈlaki/" },
-    "girl": { "ilocano": "Ubing a babai", "ipa": "/uˈbiŋ a baˈba.i/" },
-    "child": { "ilocano": "Ubing", "ipa": "/uˈbiŋ/" },
-    "baby": { "ilocano": "Maladaga", "ipa": "/malaˈdaɡa/" },
-    "man": { "ilocano": "Lalaki", "ipa": "/laˈlaki/" },
-    "woman": { "ilocano": "Babai", "ipa": "/baˈba.i/" },
-    "person": { "ilocano": "Tao", "ipa": "/ˈta.o/" },
-    "people": { "ilocano": "Tattao", "ipa": "/tatˈta.o/" },
-    "teach": { "ilocano": "Agisuro", "ipa": "/aɡisuˈɾo/" },
-    "teacher": { "ilocano": "Mannursuro", "ipa": "/mannuɾˈsuɾo/" },
-    "student": { "ilocano": "Estudiante", "ipa": "/ɛstudˈjantɛ/" },
-    "school": { "ilocano": "Eskuela", "ipa": "/ɛsˈkwɛla/" },
-    "book": { "ilocano": "Libro", "ipa": "/ˈlibɾo/" },
-    "paper": { "ilocano": "Papel", "ipa": "/paˈpɛl/" },
-    "read": { "ilocano": "Agbasa", "ipa": "/aɡˈbasa/" },
-    "write": { "ilocano": "Agsurat", "ipa": "/aɡˈsuɾat/" },
-    "learn": { "ilocano": "Agadal", "ipa": "/aɡˈadal/" },
-    "study": { "ilocano": "Agadal", "ipa": "/aɡˈadal/" },
-    "work": { "ilocano": "Trabaho", "ipa": "/tɾaˈbaho/" },
-    "house": { "ilocano": "Balay", "ipa": "/baˈlaj/" },
-    "home": { "ilocano": "Balay", "ipa": "/baˈlaj/" },
-    "room": { "ilocano": "Kuarto", "ipa": "/ˈkwaɾto/" },
-    "door": { "ilocano": "Ruangan", "ipa": "/ɾuˈaŋan/" },
-    "chair": { "ilocano": "Tugaw", "ipa": "/tuˈɡaw/" },
-    "table": { "ilocano": "Lamisaan", "ipa": "/lamiˈsa.an/" },
-    "money": { "ilocano": "Kuarta", "ipa": "/ˈkwaɾta/" },
-    "buy": { "ilocano": "Gumatang", "ipa": "/ɡumaˈtaŋ/" },
-    "pay": { "ilocano": "Agbayad", "ipa": "/aɡbaˈjad/" },
-    "give": { "ilocano": "Mangited", "ipa": "/maŋiˈtɛd/" },
-    "take": { "ilocano": "Mangala", "ipa": "/maŋaˈla/" },
-    "bring": { "ilocano": "Mangyeg", "ipa": "/maŋˈjɛɡ/" },
-    "hold": { "ilocano": "Tengngel", "ipa": "/tɛŋˈŋɛl/" },
-    "hug": { "ilocano": "Arakup", "ipa": "/aɾaˈkup/" },
-    "want": { "ilocano": "Kayat", "ipa": "/kaˈjat/" },
-    "need": { "ilocano": "Masapul", "ipa": "/masaˈpul/" },
-    "must": { "ilocano": "Masapul", "ipa": "/masaˈpul/" },
-    "should": { "ilocano": "Rumbeng", "ipa": "/ɾumˈbɛŋ/" },
-    "will": { "ilocano": "Inton", "ipa": "/inˈton/" },
-    "ready": { "ilocano": "Nakasagana", "ipa": "/nakasaˈɡana/" },
-    "soon": { "ilocano": "Mabiit laeng", "ipa": "/mabiˈit laˈɛŋ/" },
-    "like": { "ilocano": "Kayat", "ipa": "/kaˈjat/" },
-    "know": { "ilocano": "Ammo", "ipa": "/ˈammo/" },
-    "think": { "ilocano": "Panunot", "ipa": "/panuˈnot/" },
-    "think ponder": { "ilocano": "Agpanpanunot", "ipa": "/aɡpanpanuˈnot/" },
-    "remember": { "ilocano": "Lagipen", "ipa": "/laɡiˈpɛn/" },
-    "forget": { "ilocano": "Malipatan", "ipa": "/malipaˈtan/" },
-    "believe": { "ilocano": "Mamati", "ipa": "/mamaˈti/" },
-    "hope": { "ilocano": "Namnama", "ipa": "/namnaˈma/" },
-    "see": { "ilocano": "Kitaen", "ipa": "/kiˈta.ɛn/" },
-    "let me see": { "ilocano": "Kitaek man", "ipa": "/kiˈta.ɛk man/" },
-    "look": { "ilocano": "Kitaem", "ipa": "/kiˈta.ɛm/" },
-    "watch": { "ilocano": "Buyaen", "ipa": "/bujaˈɛn/" },
-    "show": { "ilocano": "Ipakita", "ipa": "/ipakiˈta/" },
-    "listen": { "ilocano": "Dumngeg", "ipa": "/dumˈŋɛɡ/" },
-    "hear": { "ilocano": "Mangngeg", "ipa": "/maŋˈŋɛɡ/" },
-    "speak": { "ilocano": "Agsao", "ipa": "/aɡˈsa.o/" },
-    "talk": { "ilocano": "Agsao", "ipa": "/aɡˈsa.o/" },
-    "say": { "ilocano": "Kuna", "ipa": "/kuˈna/" },
-    "tell": { "ilocano": "Ibaga", "ipa": "/ibaˈɡa/" },
-    "ask": { "ilocano": "Agdamag", "ipa": "/aɡdaˈmaɡ/" },
-    "answer": { "ilocano": "Sungbat", "ipa": "/suŋˈbat/" },
-    "call": { "ilocano": "Awagan", "ipa": "/awaˈɡan/" },
-    "send": { "ilocano": "Ipatulod", "ipa": "/ipatuˈlod/" },
-    "play": { "ilocano": "Agay-ayam", "ipa": "/aɡaj.aˈjam/" },
-    "walk": { "ilocano": "Magna", "ipa": "/maɡˈna/" },
-    "run": { "ilocano": "Agtaray", "ipa": "/aɡtaˈɾaj/" },
-    "drive": { "ilocano": "Agmaneho", "ipa": "/aɡmaˈnɛho/" },
-    "sit": { "ilocano": "Agtugaw", "ipa": "/aɡtuˈɡaw/" },
-    "stand": { "ilocano": "Agtakder", "ipa": "/aɡtakˈdɛɾ/" },
-    "open": { "ilocano": "Lukatan", "ipa": "/lukaˈtan/" },
-    "close": { "ilocano": "Iserra", "ipa": "/iˈsɛɾɾa/" },
-    "cook": { "ilocano": "Agluto", "ipa": "/aɡluˈto/" },
-    "clean": { "ilocano": "Nadalus", "ipa": "/nadaˈlus/" },
-    "dirty": { "ilocano": "Narugit", "ipa": "/naɾuˈɡit/" },
-    "make": { "ilocano": "Agaramid", "ipa": "/aɡaɾaˈmid/" },
-    "use": { "ilocano": "Agusar", "ipa": "/aɡuˈsaɾ/" },
-    "try": { "ilocano": "Padasen", "ipa": "/padaˈsɛn/" },
-    "find": { "ilocano": "Biruken", "ipa": "/biɾuˈkɛn/" },
-    "meet": { "ilocano": "Agkita", "ipa": "/aɡkiˈta/" },
-    "live": { "ilocano": "Agnaed", "ipa": "/aɡnaˈɛd/" },
-    "start": { "ilocano": "Mangrugi", "ipa": "/maŋɾuˈɡi/" },
-    "end": { "ilocano": "Patingga", "ipa": "/patiŋˈɡa/" },
-    "feel": { "ilocano": "Marikna", "ipa": "/maɾikˈna/" },
-    "smile": { "ilocano": "Agisem", "ipa": "/aɡiˈsɛm/" },
-    "laugh": { "ilocano": "Agkatawa", "ipa": "/aɡkataˈwa/" },
-    "cry": { "ilocano": "Agsangit", "ipa": "/aɡsaˈŋit/" },
-    "happy": { "ilocano": "Naragsak", "ipa": "/naɾaɡˈsak/" },
-    "sad": { "ilocano": "Naliday", "ipa": "/naliˈdaj/" },
-    "angry": { "ilocano": "Agung-unget", "ipa": "/aɡuŋ.uˈŋɛt/" },
-    "afraid": { "ilocano": "Mabuteng", "ipa": "/mabuˈtɛŋ/" },
-    "beautiful": { "ilocano": "Napintas", "ipa": "/napinˈtas/" },
-    "big": { "ilocano": "Dakkel", "ipa": "/dakˈkɛl/" },
-    "small": { "ilocano": "Bassit", "ipa": "/basˈsit/" },
-    "hot": { "ilocano": "Napudot", "ipa": "/napuˈdot/" },
-    "cold": { "ilocano": "Nalamiis", "ipa": "/nalamiˈis/" },
-    "fast": { "ilocano": "Napardas", "ipa": "/napaɾˈdas/" },
-    "slow": { "ilocano": "Nabuntog", "ipa": "/nabunˈtoɡ/" },
-    "new": { "ilocano": "Baro", "ipa": "/baˈɾo/" },
-    "old": { "ilocano": "Daan", "ipa": "/daˈan/" },
-    "young": { "ilocano": "Ubing pay", "ipa": "/uˈbiŋ paj/" },
-    "important": { "ilocano": "Napateg", "ipa": "/napaˈtɛɡ/" },
-    "easy": { "ilocano": "Nalaka", "ipa": "/nalaˈka/" },
-    "hard": { "ilocano": "Narigat", "ipa": "/naɾiˈɡat/" },
-    "difficult": { "ilocano": "Narigat", "ipa": "/naɾiˈɡat/" },
-    "same": { "ilocano": "Agpada", "ipa": "/aɡpaˈda/" },
-    "different": { "ilocano": "Sabali", "ipa": "/sabaˈli/" },
-    "busy": { "ilocano": "Okupado", "ipa": "/okupaˈdo/" },
-    "full": { "ilocano": "Napno", "ipa": "/napˈno/" },
-    "empty": { "ilocano": "Awan nagyan", "ipa": "/aˈwan naɡˈjan/" },
-    "heavy": { "ilocano": "Nadagsen", "ipa": "/nadaɡˈsɛn/" },
-    "long": { "ilocano": "Atiddog", "ipa": "/atidˈdoɡ/" },
-    "short": { "ilocano": "Ababa", "ipa": "/abaˈba/" },
-    "near": { "ilocano": "Asideg", "ipa": "/asiˈdɛɡ/" },
-    "far": { "ilocano": "Adayo", "ipa": "/adaˈjo/" },
-    "early": { "ilocano": "Nasapa", "ipa": "/nasaˈpa/" },
-    "late": { "ilocano": "Nalatak", "ipa": "/nalaˈtak/" },
-    "strong": { "ilocano": "Napigsa", "ipa": "/napiɡˈsa/" },
-    "weak": { "ilocano": "Nakapsut", "ipa": "/nakapˈsut/" },
-    "safe": { "ilocano": "Natalged", "ipa": "/natalˈɡɛd/" },
-    "quiet": { "ilocano": "Naulimek", "ipa": "/na.uliˈmɛk/" },
-    "sweet": { "ilocano": "Nasam-it", "ipa": "/nasamˈit/" },
-    "delicious": { "ilocano": "Naimas", "ipa": "/na.iˈmas/" },
-    "right": { "ilocano": "Umno", "ipa": "/umˈno/" },
-    "wrong": { "ilocano": "Biddut", "ipa": "/bidˈdut/" },
-    "true": { "ilocano": "Pudno", "ipa": "/pudˈno/" },
-    "day": { "ilocano": "Aldaw", "ipa": "/alˈdaw/" },
-    "night": { "ilocano": "Rabii", "ipa": "/ɾaˈbi.i/" },
-    "morning": { "ilocano": "Bigat", "ipa": "/ˈbiɡat/" },
-    "afternoon": { "ilocano": "Malem", "ipa": "/ˈmalɛm/" },
-    "today": { "ilocano": "Ita nga aldaw", "ipa": "/iˈta ŋa alˈdaw/" },
-    "tomorrow": { "ilocano": "Inton bigat", "ipa": "/inˈton ˈbiɡat/" },
-    "yesterday": { "ilocano": "Idi kalman", "ipa": "/iˈdi kalˈman/" },
-    "now": { "ilocano": "Ita", "ipa": "/iˈta/" },
-    "later": { "ilocano": "Madamdama", "ipa": "/madamˈdama/" },
-    "always": { "ilocano": "Kanayon", "ipa": "/kanaˈjon/" },
-    "time": { "ilocano": "Oras", "ipa": "/ˈoɾas/" },
-    "year": { "ilocano": "Tawen", "ipa": "/taˈwɛn/" },
-    "month": { "ilocano": "Bulan", "ipa": "/buˈlan/" },
-    "week": { "ilocano": "Lawas", "ipa": "/ˈlawas/" },
-    "sun": { "ilocano": "Init", "ipa": "/ˈinit/" },
-    "rain": { "ilocano": "Tudo", "ipa": "/tuˈdo/" },
-    "wind": { "ilocano": "Angin", "ipa": "/ˈaŋin/" },
-    "fire": { "ilocano": "Apuy", "ipa": "/aˈpuj/" },
-    "tree": { "ilocano": "Kayo", "ipa": "/kaˈjo/" },
-    "dog": { "ilocano": "Aso", "ipa": "/ˈaso/" },
-    "cat": { "ilocano": "Pusa", "ipa": "/ˈpusa/" },
-    "pet": { "ilocano": "Taraken", "ipa": "/taɾaˈkɛn/" },
-    "fish": { "ilocano": "Ikan", "ipa": "/iˈkan/" },
-    "rice": { "ilocano": "Innapuy", "ipa": "/innaˈpuj/" },
-    "milk": { "ilocano": "Gatas", "ipa": "/ˈɡatas/" },
-    "coffee": { "ilocano": "Kape", "ipa": "/kaˈpɛ/" },
-    "bread": { "ilocano": "Tinapay", "ipa": "/tinaˈpaj/" },
-    "fruit": { "ilocano": "Prutas", "ipa": "/ˈpɾutas/" },
-    "red": { "ilocano": "Nalabaga", "ipa": "/nalabaˈɡa/" },
-    "blue": { "ilocano": "Asul", "ipa": "/aˈsul/" },
-    "green": { "ilocano": "Berde", "ipa": "/ˈbɛɾdɛ/" },
-    "yellow": { "ilocano": "Duyaw", "ipa": "/duˈjaw/" },
-    "white": { "ilocano": "Puraw", "ipa": "/puˈɾaw/" },
-    "black": { "ilocano": "Nangisit", "ipa": "/naŋiˈsit/" },
-    "one": { "ilocano": "Maysa", "ipa": "/majˈsa/" },
-    "two": { "ilocano": "Dua", "ipa": "/duˈa/" },
-    "three": { "ilocano": "Tallo", "ipa": "/talˈlo/" },
-    "four": { "ilocano": "Uppat", "ipa": "/upˈpat/" },
-    "five": { "ilocano": "Lima", "ipa": "/liˈma/" },
-    "six": { "ilocano": "Innem", "ipa": "/inˈnɛm/" },
-    "seven": { "ilocano": "Pito", "ipa": "/piˈto/" },
-    "eight": { "ilocano": "Walo", "ipa": "/waˈlo/" },
-    "nine": { "ilocano": "Siam", "ipa": "/siˈam/" },
-    "ten": { "ilocano": "Sangapulo", "ipa": "/saŋapuˈlo/" },
-    "finish": { "ilocano": "Nalpas", "ipa": "/nalˈpas/" },
-    "done": { "ilocano": "Nalpas", "ipa": "/nalˈpas/" },
-    "again": { "ilocano": "Manen", "ipa": "/maˈnɛn/" },
-    "more": { "ilocano": "Adu pay", "ipa": "/aˈdu paj/" },
-    "all": { "ilocano": "Amin", "ipa": "/ˈamin/" },
-    "here": { "ilocano": "Ditoy", "ipa": "/diˈtoj/" },
-    "there": { "ilocano": "Idiay", "ipa": "/idˈjaj/" },
-    "inside": { "ilocano": "Unneg", "ipa": "/unˈnɛɡ/" },
-    "outside": { "ilocano": "Ruar", "ipa": "/ɾuˈaɾ/" },
-    "left": { "ilocano": "Kanigid", "ipa": "/kaniˈɡid/" },
-    "right hand": { "ilocano": "Kanawan", "ipa": "/kanaˈwan/" },
-    "up": { "ilocano": "Ngato", "ipa": "/ˈŋato/" },
-    "down": { "ilocano": "Baba", "ipa": "/baˈba/" },
-    "computer": { "ilocano": "Kompiuter", "ipa": "/komˈpjutɛɾ/" },
-    "internet": { "ilocano": "Internet", "ipa": "/intɛɾˈnɛt/" },
-    "phone": { "ilocano": "Telepono", "ipa": "/tɛlɛˈpono/" },
-    "car": { "ilocano": "Kotse", "ipa": "/ˈkotʃɛ/" },
-    "gas": { "ilocano": "Gasolina", "ipa": "/ɡasoˈlina/" },
-    "road": { "ilocano": "Dalan", "ipa": "/daˈlan/" },
-    "church": { "ilocano": "Simbaan", "ipa": "/simbaˈan/" },
-    "market": { "ilocano": "Tiendaan", "ipa": "/tjɛndaˈan/" },
-    "city": { "ilocano": "Siudad", "ipa": "/sjuˈdad/" },
-    "interpreter": { "ilocano": "Mangipatarus", "ipa": "/maŋipataˈɾus/" },
-    "thank": { "ilocano": "Agyaman", "ipa": "/aɡjaˈman/" },
-    "5 dollars": { "ilocano": "Lima a doliar", "ipa": "/liˈma a dolˈjaɾ/" },
-    "9 oclock": { "ilocano": "Alas nuebe", "ipa": "/aˈlas nwɛˈbɛ/" },
-    "about": { "ilocano": "Maipapan", "ipa": "/majpaˈpan/" },
-    "accent": { "ilocano": "Punto ti panagsao", "ipa": "" },
-    "accept": { "ilocano": "Awaten", "ipa": "/awaˈtɛn/" },
-    "accomplish": { "ilocano": "Iringpas", "ipa": "/iɾiŋˈpas/" },
-    "accordion": { "ilocano": "Akordion", "ipa": "/akoɾˈdjon/" },
-    "acquire": { "ilocano": "Magun-od", "ipa": "/maɡunˈod/" },
-    "airplane": { "ilocano": "Eroplano", "ipa": "/ɛɾoˈplano/" },
-    "alcohol": { "ilocano": "Alkohol", "ipa": "/alkoˈhol/" },
-    "apple": { "ilocano": "Mansanas", "ipa": "/mansaˈnas/" },
-    "attitude": { "ilocano": "Ugali", "ipa": "/uɡaˈli/" },
-    "a little bit": { "ilocano": "Bassit laeng", "ipa": "/basˈsit laˈɛŋ/" },
-    "bathtub": { "ilocano": "Pagdigusan", "ipa": "/paɡdiɡuˈsan/" },
-    "blinds": { "ilocano": "Persiana", "ipa": "/pɛɾˈsjana/" },
-    "borrow": { "ilocano": "Bumulod", "ipa": "/bumuˈlod/" },
-    "camera": { "ilocano": "Kamera", "ipa": "/kaˈmɛɾa/" },
-    "cancer": { "ilocano": "Kanser", "ipa": "/kanˈsɛɾ/" },
-    "canoe": { "ilocano": "Bangka", "ipa": "/baŋˈka/" },
-    "chase": { "ilocano": "Kamaten", "ipa": "/kamaˈtɛn/" },
-    "cheerleader": { "ilocano": "Taga-suporta", "ipa": "" },
-    "cigar": { "ilocano": "Tabako", "ipa": "/tabaˈko/" },
-    "concept": { "ilocano": "Konsepto", "ipa": "/konsɛpˈto/" },
-    "couch": { "ilocano": "Sofa", "ipa": "/soˈfa/" },
-    "curl": { "ilocano": "Kulot", "ipa": "/kuˈlot/" },
-    "doll": { "ilocano": "Munieka", "ipa": "/munˈjɛka/" },
-    "dolphin": { "ilocano": "Dolpin", "ipa": "/dolˈpin/" },
-    "emphasis": { "ilocano": "Panangipaganetget", "ipa": "" },
-    "evening": { "ilocano": "Rabii", "ipa": "/ɾaˈbi.i/" },
-    "for": { "ilocano": "Para iti", "ipa": "/paˈɾa iti/" },
-    "foul": { "ilocano": "Biddut", "ipa": "/bidˈdut/" },
-    "france": { "ilocano": "Pransia", "ipa": "/pɾanˈsja/" },
-    "frog": { "ilocano": "Tukak", "ipa": "/tuˈkak/" },
-    "funny": { "ilocano": "Nakakatkatawa", "ipa": "/nakakatkataˈwa/" },
-    "guess": { "ilocano": "Pugtoan", "ipa": "/puɡtoˈan/" },
-    "gun": { "ilocano": "Paltog", "ipa": "/palˈtoɡ/" },
-    "hammer": { "ilocano": "Martilio", "ipa": "/maɾtiˈljo/" },
-    "improve": { "ilocano": "Pasayaaten", "ipa": "/pasaja.aˈtɛn/" },
-    "kite": { "ilocano": "Ullaw", "ipa": "/ulˈlaw/" },
-    "minute": { "ilocano": "Minuto", "ipa": "/minuˈto/" },
-    "miss": { "ilocano": "Mailiw", "ipa": "/ma.iˈliw/" },
-    "mock": { "ilocano": "Uyawen", "ipa": "/ujaˈwɛn/" },
-    "muscle": { "ilocano": "Lasag", "ipa": "/laˈsaɡ/" },
-    "newspaper": { "ilocano": "Warnakan", "ipa": "/waɾnaˈkan/" },
-    "north": { "ilocano": "Amianan", "ipa": "/amjaˈnan/" },
-    "offhand": { "ilocano": "Dagus-dagus", "ipa": "/daɡus.daˈɡus/" },
-    "onion": { "ilocano": "Lasona", "ipa": "/lasoˈna/" },
-    "perspective": { "ilocano": "Pananaw", "ipa": "/panaˈnaw/" },
-    "pineapple": { "ilocano": "Pinia", "ipa": "/pinˈja/" },
-    "pop": { "ilocano": "Bumtak", "ipa": "/bumˈtak/" },
-    "program": { "ilocano": "Programa", "ipa": "/pɾoɡɾaˈma/" },
-    "pull": { "ilocano": "Guyoden", "ipa": "/ɡujoˈdɛn/" },
-    "radio": { "ilocano": "Radio", "ipa": "/ɾaˈdjo/" },
-    "restaurant": { "ilocano": "Restauran", "ipa": "/ɾɛstauˈɾan/" },
-    "roast": { "ilocano": "Tunoen", "ipa": "/tunoˈɛn/" },
-    "scarf": { "ilocano": "Banda", "ipa": "/banˈda/" },
-    "scissors": { "ilocano": "Kartib", "ipa": "/kaɾˈtib/" },
-    "shave": { "ilocano": "Agkiskis", "ipa": "/aɡkisˈkis/" },
-    "snake": { "ilocano": "Uleg", "ipa": "/uˈlɛɡ/" },
-    "staff": { "ilocano": "Trabahador", "ipa": "/tɾabahaˈdoɾ/" },
-    "stupid": { "ilocano": "Maag", "ipa": "/maˈaɡ/" },
-    "suit": { "ilocano": "Amerikana", "ipa": "/amɛɾikaˈna/" },
-    "suspect": { "ilocano": "Suspetsa", "ipa": "/suspɛtˈsa/" },
-    "switzerland": { "ilocano": "Suisa", "ipa": "/swiˈsa/" },
-    "tail": { "ilocano": "Ipus", "ipa": "/iˈpus/" },
-    "trash": { "ilocano": "Basura", "ipa": "/basuˈɾa/" },
-    "truck": { "ilocano": "Trak", "ipa": "/tɾak/" },
-    "under": { "ilocano": "Iti baba", "ipa": "/iti baˈba/" },
-    "violin": { "ilocano": "Biolin", "ipa": "/bjoˈlin/" },
-    "vitamins": { "ilocano": "Bitamina", "ipa": "/bitamiˈna/" },
-    "workshop": { "ilocano": "Pagtrabahuan", "ipa": "/paɡtɾabahuˈan/" },
-    "zero": { "ilocano": "Sero", "ipa": "/sɛˈɾo/" },
-    "i'm having fun.": { "ilocano": "Naragsakak.", "ipa": "" },
-    "i hope you're having fun.": { "ilocano": "Sapay koma ta naragsak ka.", "ipa": "" },
-    "this is what it will look like.": { "ilocano": "Kastoy ti langana.", "ipa": "" }
+    "hello": {
+      "ilocano": "Kumusta!",
+      "ipa": "/kuˈmusta/"
+    },
+    "hi": {
+      "ilocano": "Kumusta!",
+      "ipa": "/kuˈmusta/"
+    },
+    "hi!": {
+      "ilocano": "Kumusta!",
+      "ipa": "/kuˈmusta/"
+    },
+    "good morning": {
+      "ilocano": "Naimbag a bigat",
+      "ipa": "/na.imˈbaɡ a ˈbiɡat/"
+    },
+    "good afternoon": {
+      "ilocano": "Naimbag a malem",
+      "ipa": "/na.imˈbaɡ a ˈmalɛm/"
+    },
+    "good evening": {
+      "ilocano": "Naimbag a rabii",
+      "ipa": "/na.imˈbaɡ a raˈbi.i/"
+    },
+    "good night": {
+      "ilocano": "Naimbag a rabii",
+      "ipa": "/na.imˈbaɡ a raˈbi.i/"
+    },
+    "goodbye": {
+      "ilocano": "Agpakadaakon",
+      "ipa": "/aɡpakaˈda.akon/"
+    },
+    "bye": {
+      "ilocano": "Agpakadaakon",
+      "ipa": "/aɡpakaˈda.akon/"
+    },
+    "how are you": {
+      "ilocano": "Kumusta ka?",
+      "ipa": "/kuˈmusta ka/"
+    },
+    "how are you?": {
+      "ilocano": "Kumusta ka?",
+      "ipa": "/kuˈmusta ka/"
+    },
+    "how": {
+      "ilocano": "Kasano",
+      "ipa": "/kaˈsano/"
+    },
+    "fine": {
+      "ilocano": "Naimbagak met",
+      "ipa": "/na.imbaˈɡak mɛt/"
+    },
+    "i am fine": {
+      "ilocano": "Naimbagak met",
+      "ipa": "/na.imbaˈɡak mɛt/"
+    },
+    "good": {
+      "ilocano": "Naimbag",
+      "ipa": "/na.imˈbaɡ/"
+    },
+    "better": {
+      "ilocano": "Nasaysayaat",
+      "ipa": "/nasaj.saˈja.at/"
+    },
+    "bad": {
+      "ilocano": "Dakes",
+      "ipa": "/daˈkɛs/"
+    },
+    "thank you": {
+      "ilocano": "Agyamanak",
+      "ipa": "/aɡjamaˈnak/"
+    },
+    "thanks": {
+      "ilocano": "Agyamanak",
+      "ipa": "/aɡjamaˈnak/"
+    },
+    "thank you very much": {
+      "ilocano": "Agyamanak unay",
+      "ipa": "/aɡjamaˈnak uˈnaj/"
+    },
+    "welcome": {
+      "ilocano": "Awan aniamanna",
+      "ipa": "/aˈwan anjaˈmanna/"
+    },
+    "you are welcome": {
+      "ilocano": "Awan aniamanna",
+      "ipa": "/aˈwan anjaˈmanna/"
+    },
+    "please": {
+      "ilocano": "Pangngaasim man",
+      "ipa": "/paŋŋaˈasim man/"
+    },
+    "sorry": {
+      "ilocano": "Pakawanennak",
+      "ipa": "/pakawaˈnɛnnak/"
+    },
+    "excuse me": {
+      "ilocano": "Dispensarennak",
+      "ipa": "/dispɛnsaˈrɛnnak/"
+    },
+    "yes": {
+      "ilocano": "Wen",
+      "ipa": "/wɛn/"
+    },
+    "no": {
+      "ilocano": "Saan",
+      "ipa": "/saˈan/"
+    },
+    "not": {
+      "ilocano": "Saan",
+      "ipa": "/saˈan/"
+    },
+    "maybe": {
+      "ilocano": "Siguro",
+      "ipa": "/siˈɡuɾo/"
+    },
+    "oh i see": {
+      "ilocano": "Ay, kasta gayam",
+      "ipa": "/aj kasˈta ɡaˈjam/"
+    },
+    "love": {
+      "ilocano": "Ayat",
+      "ipa": "/ˈajat/"
+    },
+    "i love you": {
+      "ilocano": "Ay-ayatenka",
+      "ipa": "/aj.ajaˈtɛnka/"
+    },
+    "help": {
+      "ilocano": "Tulong",
+      "ipa": "/ˈtuloŋ/"
+    },
+    "please help me": {
+      "ilocano": "Tulongannak man",
+      "ipa": "/tuloŋanˈnak man/"
+    },
+    "understand": {
+      "ilocano": "Maawatan",
+      "ipa": "/ma.aˈwatan/"
+    },
+    "i understand": {
+      "ilocano": "Maawatak",
+      "ipa": "/ma.awaˈtak/"
+    },
+    "i do not understand": {
+      "ilocano": "Diak maawatan",
+      "ipa": "/djak ma.aˈwatan/"
+    },
+    "dont know": {
+      "ilocano": "Diak ammo",
+      "ipa": "/djak ˈammo/"
+    },
+    "don't know": {
+      "ilocano": "Diak ammo",
+      "ipa": "/djak ˈammo/"
+    },
+    "dont like": {
+      "ilocano": "Diak kayat",
+      "ipa": "/djak kaˈjat/"
+    },
+    "don't like": {
+      "ilocano": "Diak kayat",
+      "ipa": "/djak kaˈjat/"
+    },
+    "wait": {
+      "ilocano": "Agurayka",
+      "ipa": "/aɡuˈrajka/"
+    },
+    "please wait": {
+      "ilocano": "Agurayka biit",
+      "ipa": "/aɡuˈrajka biˈit/"
+    },
+    "stop": {
+      "ilocano": "Agsardeng",
+      "ipa": "/aɡsaɾˈdɛŋ/"
+    },
+    "go": {
+      "ilocano": "Mapan",
+      "ipa": "/maˈpan/"
+    },
+    "come": {
+      "ilocano": "Umayka",
+      "ipa": "/uˈmajka/"
+    },
+    "you": {
+      "ilocano": "Sika",
+      "ipa": "/siˈka/"
+    },
+    "me": {
+      "ilocano": "Siak",
+      "ipa": "/siˈak/"
+    },
+    "i": {
+      "ilocano": "Siak",
+      "ipa": "/siˈak/"
+    },
+    "we": {
+      "ilocano": "Datayo",
+      "ipa": "/daˈtajo/"
+    },
+    "they": {
+      "ilocano": "Isuda",
+      "ipa": "/isuˈda/"
+    },
+    "he": {
+      "ilocano": "Isuna",
+      "ipa": "/isuˈna/"
+    },
+    "she": {
+      "ilocano": "Isuna",
+      "ipa": "/isuˈna/"
+    },
+    "this/it": {
+      "ilocano": "Daytoy",
+      "ipa": "/dajˈtoj/"
+    },
+    "this": {
+      "ilocano": "Daytoy",
+      "ipa": "/dajˈtoj/"
+    },
+    "that": {
+      "ilocano": "Daydiay",
+      "ipa": "/dajˈdjaj/"
+    },
+    "deaf": {
+      "ilocano": "Tuleng",
+      "ipa": "/tuˈlɛŋ/"
+    },
+    "water": {
+      "ilocano": "Danum",
+      "ipa": "/daˈnum/"
+    },
+    "food": {
+      "ilocano": "Makan",
+      "ipa": "/maˈkan/"
+    },
+    "eat": {
+      "ilocano": "Mangan",
+      "ipa": "/maˈŋan/"
+    },
+    "drink": {
+      "ilocano": "Uminom",
+      "ipa": "/umiˈnom/"
+    },
+    "hungry": {
+      "ilocano": "Mabisin",
+      "ipa": "/mabiˈsin/"
+    },
+    "thirsty": {
+      "ilocano": "Mawaw",
+      "ipa": "/maˈwaw/"
+    },
+    "sleep": {
+      "ilocano": "Maturog",
+      "ipa": "/matuˈɾoɡ/"
+    },
+    "bed": {
+      "ilocano": "Kama",
+      "ipa": "/ˈkama/"
+    },
+    "tired": {
+      "ilocano": "Nabannog",
+      "ipa": "/nabanˈnoɡ/"
+    },
+    "sick": {
+      "ilocano": "Masakit",
+      "ipa": "/masaˈkit/"
+    },
+    "pain": {
+      "ilocano": "Nasakit",
+      "ipa": "/nasaˈkit/"
+    },
+    "hurt": {
+      "ilocano": "Nasakit",
+      "ipa": "/nasaˈkit/"
+    },
+    "doctor": {
+      "ilocano": "Doktor",
+      "ipa": "/dokˈtoɾ/"
+    },
+    "hospital": {
+      "ilocano": "Ospital",
+      "ipa": "/ospiˈtal/"
+    },
+    "medicine": {
+      "ilocano": "Agas",
+      "ipa": "/ˈaɡas/"
+    },
+    "emergency": {
+      "ilocano": "Emerhensia",
+      "ipa": "/ɛmɛɾˈhɛnsja/"
+    },
+    "bathroom": {
+      "ilocano": "Banio",
+      "ipa": "/ˈbanjo/"
+    },
+    "restroom": {
+      "ilocano": "Banio",
+      "ipa": "/ˈbanjo/"
+    },
+    "where is the restroom?": {
+      "ilocano": "Sadino ti banio?",
+      "ipa": "/saˈdino ti ˈbanjo/"
+    },
+    "what is your name?": {
+      "ilocano": "Ania ti naganmo?",
+      "ipa": "/ˈanja ti naˈɡanmo/"
+    },
+    "name": {
+      "ilocano": "Nagan",
+      "ipa": "/naˈɡan/"
+    },
+    "what": {
+      "ilocano": "Ania",
+      "ipa": "/ˈanja/"
+    },
+    "w.h.a.t": {
+      "ilocano": "Ania?",
+      "ipa": "/ˈanja/"
+    },
+    "who": {
+      "ilocano": "Sino",
+      "ipa": "/ˈsino/"
+    },
+    "where": {
+      "ilocano": "Sadino",
+      "ipa": "/saˈdino/"
+    },
+    "when": {
+      "ilocano": "Kaano",
+      "ipa": "/kaˈano/"
+    },
+    "why": {
+      "ilocano": "Apay",
+      "ipa": "/ˈapaj/"
+    },
+    "parents": {
+      "ilocano": "Nagannak",
+      "ipa": "/naɡanˈnak/"
+    },
+    "mother": {
+      "ilocano": "Nanang",
+      "ipa": "/ˈnanaŋ/"
+    },
+    "mom": {
+      "ilocano": "Nanang",
+      "ipa": "/ˈnanaŋ/"
+    },
+    "father": {
+      "ilocano": "Tatang",
+      "ipa": "/ˈtataŋ/"
+    },
+    "dad": {
+      "ilocano": "Tatang",
+      "ipa": "/ˈtataŋ/"
+    },
+    "family": {
+      "ilocano": "Pamilia",
+      "ipa": "/paˈmilja/"
+    },
+    "friend": {
+      "ilocano": "Gayyem",
+      "ipa": "/ɡajˈjɛm/"
+    },
+    "brother": {
+      "ilocano": "Kabsat a lalaki",
+      "ipa": "/kabˈsat a laˈlaki/"
+    },
+    "sister": {
+      "ilocano": "Kabsat a babai",
+      "ipa": "/kabˈsat a baˈba.i/"
+    },
+    "boy": {
+      "ilocano": "Ubing a lalaki",
+      "ipa": "/uˈbiŋ a laˈlaki/"
+    },
+    "girl": {
+      "ilocano": "Ubing a babai",
+      "ipa": "/uˈbiŋ a baˈba.i/"
+    },
+    "child": {
+      "ilocano": "Ubing",
+      "ipa": "/uˈbiŋ/"
+    },
+    "baby": {
+      "ilocano": "Maladaga",
+      "ipa": "/malaˈdaɡa/"
+    },
+    "man": {
+      "ilocano": "Lalaki",
+      "ipa": "/laˈlaki/"
+    },
+    "woman": {
+      "ilocano": "Babai",
+      "ipa": "/baˈba.i/"
+    },
+    "person": {
+      "ilocano": "Tao",
+      "ipa": "/ˈta.o/"
+    },
+    "people": {
+      "ilocano": "Tattao",
+      "ipa": "/tatˈta.o/"
+    },
+    "teach": {
+      "ilocano": "Agisuro",
+      "ipa": "/aɡisuˈɾo/"
+    },
+    "teacher": {
+      "ilocano": "Mannursuro",
+      "ipa": "/mannuɾˈsuɾo/"
+    },
+    "student": {
+      "ilocano": "Estudiante",
+      "ipa": "/ɛstudˈjantɛ/"
+    },
+    "school": {
+      "ilocano": "Eskuela",
+      "ipa": "/ɛsˈkwɛla/"
+    },
+    "book": {
+      "ilocano": "Libro",
+      "ipa": "/ˈlibɾo/"
+    },
+    "paper": {
+      "ilocano": "Papel",
+      "ipa": "/paˈpɛl/"
+    },
+    "read": {
+      "ilocano": "Agbasa",
+      "ipa": "/aɡˈbasa/"
+    },
+    "write": {
+      "ilocano": "Agsurat",
+      "ipa": "/aɡˈsuɾat/"
+    },
+    "learn": {
+      "ilocano": "Agadal",
+      "ipa": "/aɡˈadal/"
+    },
+    "study": {
+      "ilocano": "Agadal",
+      "ipa": "/aɡˈadal/"
+    },
+    "work": {
+      "ilocano": "Trabaho",
+      "ipa": "/tɾaˈbaho/"
+    },
+    "house": {
+      "ilocano": "Balay",
+      "ipa": "/baˈlaj/"
+    },
+    "home": {
+      "ilocano": "Balay",
+      "ipa": "/baˈlaj/"
+    },
+    "room": {
+      "ilocano": "Kuarto",
+      "ipa": "/ˈkwaɾto/"
+    },
+    "door": {
+      "ilocano": "Ruangan",
+      "ipa": "/ɾuˈaŋan/"
+    },
+    "chair": {
+      "ilocano": "Tugaw",
+      "ipa": "/tuˈɡaw/"
+    },
+    "table": {
+      "ilocano": "Lamisaan",
+      "ipa": "/lamiˈsa.an/"
+    },
+    "money": {
+      "ilocano": "Kuarta",
+      "ipa": "/ˈkwaɾta/"
+    },
+    "buy": {
+      "ilocano": "Gumatang",
+      "ipa": "/ɡumaˈtaŋ/"
+    },
+    "pay": {
+      "ilocano": "Agbayad",
+      "ipa": "/aɡbaˈjad/"
+    },
+    "give": {
+      "ilocano": "Mangited",
+      "ipa": "/maŋiˈtɛd/"
+    },
+    "take": {
+      "ilocano": "Mangala",
+      "ipa": "/maŋaˈla/"
+    },
+    "bring": {
+      "ilocano": "Mangyeg",
+      "ipa": "/maŋˈjɛɡ/"
+    },
+    "hold": {
+      "ilocano": "Tengngel",
+      "ipa": "/tɛŋˈŋɛl/"
+    },
+    "hug": {
+      "ilocano": "Arakup",
+      "ipa": "/aɾaˈkup/"
+    },
+    "want": {
+      "ilocano": "Kayat",
+      "ipa": "/kaˈjat/"
+    },
+    "need": {
+      "ilocano": "Masapul",
+      "ipa": "/masaˈpul/"
+    },
+    "must": {
+      "ilocano": "Masapul",
+      "ipa": "/masaˈpul/"
+    },
+    "should": {
+      "ilocano": "Rumbeng",
+      "ipa": "/ɾumˈbɛŋ/"
+    },
+    "will": {
+      "ilocano": "Inton",
+      "ipa": "/inˈton/"
+    },
+    "ready": {
+      "ilocano": "Nakasagana",
+      "ipa": "/nakasaˈɡana/"
+    },
+    "soon": {
+      "ilocano": "Mabiit laeng",
+      "ipa": "/mabiˈit laˈɛŋ/"
+    },
+    "like": {
+      "ilocano": "Kayat",
+      "ipa": "/kaˈjat/"
+    },
+    "know": {
+      "ilocano": "Ammo",
+      "ipa": "/ˈammo/"
+    },
+    "think": {
+      "ilocano": "Panunot",
+      "ipa": "/panuˈnot/"
+    },
+    "think ponder": {
+      "ilocano": "Agpanpanunot",
+      "ipa": "/aɡpanpanuˈnot/"
+    },
+    "remember": {
+      "ilocano": "Lagipen",
+      "ipa": "/laɡiˈpɛn/"
+    },
+    "forget": {
+      "ilocano": "Malipatan",
+      "ipa": "/malipaˈtan/"
+    },
+    "believe": {
+      "ilocano": "Mamati",
+      "ipa": "/mamaˈti/"
+    },
+    "hope": {
+      "ilocano": "Namnama",
+      "ipa": "/namnaˈma/"
+    },
+    "see": {
+      "ilocano": "Kitaen",
+      "ipa": "/kiˈta.ɛn/"
+    },
+    "let me see": {
+      "ilocano": "Kitaek man",
+      "ipa": "/kiˈta.ɛk man/"
+    },
+    "look": {
+      "ilocano": "Kitaem",
+      "ipa": "/kiˈta.ɛm/"
+    },
+    "watch": {
+      "ilocano": "Buyaen",
+      "ipa": "/bujaˈɛn/"
+    },
+    "show": {
+      "ilocano": "Ipakita",
+      "ipa": "/ipakiˈta/"
+    },
+    "listen": {
+      "ilocano": "Dumngeg",
+      "ipa": "/dumˈŋɛɡ/"
+    },
+    "hear": {
+      "ilocano": "Mangngeg",
+      "ipa": "/maŋˈŋɛɡ/"
+    },
+    "speak": {
+      "ilocano": "Agsao",
+      "ipa": "/aɡˈsa.o/"
+    },
+    "talk": {
+      "ilocano": "Agsao",
+      "ipa": "/aɡˈsa.o/"
+    },
+    "say": {
+      "ilocano": "Kuna",
+      "ipa": "/kuˈna/"
+    },
+    "tell": {
+      "ilocano": "Ibaga",
+      "ipa": "/ibaˈɡa/"
+    },
+    "ask": {
+      "ilocano": "Agdamag",
+      "ipa": "/aɡdaˈmaɡ/"
+    },
+    "answer": {
+      "ilocano": "Sungbat",
+      "ipa": "/suŋˈbat/"
+    },
+    "call": {
+      "ilocano": "Awagan",
+      "ipa": "/awaˈɡan/"
+    },
+    "send": {
+      "ilocano": "Ipatulod",
+      "ipa": "/ipatuˈlod/"
+    },
+    "play": {
+      "ilocano": "Agay-ayam",
+      "ipa": "/aɡaj.aˈjam/"
+    },
+    "walk": {
+      "ilocano": "Magna",
+      "ipa": "/maɡˈna/"
+    },
+    "run": {
+      "ilocano": "Agtaray",
+      "ipa": "/aɡtaˈɾaj/"
+    },
+    "drive": {
+      "ilocano": "Agmaneho",
+      "ipa": "/aɡmaˈnɛho/"
+    },
+    "sit": {
+      "ilocano": "Agtugaw",
+      "ipa": "/aɡtuˈɡaw/"
+    },
+    "stand": {
+      "ilocano": "Agtakder",
+      "ipa": "/aɡtakˈdɛɾ/"
+    },
+    "open": {
+      "ilocano": "Lukatan",
+      "ipa": "/lukaˈtan/"
+    },
+    "close": {
+      "ilocano": "Iserra",
+      "ipa": "/iˈsɛɾɾa/"
+    },
+    "cook": {
+      "ilocano": "Agluto",
+      "ipa": "/aɡluˈto/"
+    },
+    "clean": {
+      "ilocano": "Nadalus",
+      "ipa": "/nadaˈlus/"
+    },
+    "dirty": {
+      "ilocano": "Narugit",
+      "ipa": "/naɾuˈɡit/"
+    },
+    "make": {
+      "ilocano": "Agaramid",
+      "ipa": "/aɡaɾaˈmid/"
+    },
+    "use": {
+      "ilocano": "Agusar",
+      "ipa": "/aɡuˈsaɾ/"
+    },
+    "try": {
+      "ilocano": "Padasen",
+      "ipa": "/padaˈsɛn/"
+    },
+    "find": {
+      "ilocano": "Biruken",
+      "ipa": "/biɾuˈkɛn/"
+    },
+    "meet": {
+      "ilocano": "Agkita",
+      "ipa": "/aɡkiˈta/"
+    },
+    "live": {
+      "ilocano": "Agnaed",
+      "ipa": "/aɡnaˈɛd/"
+    },
+    "start": {
+      "ilocano": "Mangrugi",
+      "ipa": "/maŋɾuˈɡi/"
+    },
+    "end": {
+      "ilocano": "Patingga",
+      "ipa": "/patiŋˈɡa/"
+    },
+    "feel": {
+      "ilocano": "Marikna",
+      "ipa": "/maɾikˈna/"
+    },
+    "smile": {
+      "ilocano": "Agisem",
+      "ipa": "/aɡiˈsɛm/"
+    },
+    "laugh": {
+      "ilocano": "Agkatawa",
+      "ipa": "/aɡkataˈwa/"
+    },
+    "cry": {
+      "ilocano": "Agsangit",
+      "ipa": "/aɡsaˈŋit/"
+    },
+    "happy": {
+      "ilocano": "Naragsak",
+      "ipa": "/naɾaɡˈsak/"
+    },
+    "sad": {
+      "ilocano": "Naliday",
+      "ipa": "/naliˈdaj/"
+    },
+    "angry": {
+      "ilocano": "Agung-unget",
+      "ipa": "/aɡuŋ.uˈŋɛt/"
+    },
+    "afraid": {
+      "ilocano": "Mabuteng",
+      "ipa": "/mabuˈtɛŋ/"
+    },
+    "beautiful": {
+      "ilocano": "Napintas",
+      "ipa": "/napinˈtas/"
+    },
+    "big": {
+      "ilocano": "Dakkel",
+      "ipa": "/dakˈkɛl/"
+    },
+    "small": {
+      "ilocano": "Bassit",
+      "ipa": "/basˈsit/"
+    },
+    "hot": {
+      "ilocano": "Napudot",
+      "ipa": "/napuˈdot/"
+    },
+    "cold": {
+      "ilocano": "Nalamiis",
+      "ipa": "/nalamiˈis/"
+    },
+    "fast": {
+      "ilocano": "Napardas",
+      "ipa": "/napaɾˈdas/"
+    },
+    "slow": {
+      "ilocano": "Nabuntog",
+      "ipa": "/nabunˈtoɡ/"
+    },
+    "new": {
+      "ilocano": "Baro",
+      "ipa": "/baˈɾo/"
+    },
+    "old": {
+      "ilocano": "Daan",
+      "ipa": "/daˈan/"
+    },
+    "young": {
+      "ilocano": "Ubing pay",
+      "ipa": "/uˈbiŋ paj/"
+    },
+    "important": {
+      "ilocano": "Napateg",
+      "ipa": "/napaˈtɛɡ/"
+    },
+    "easy": {
+      "ilocano": "Nalaka",
+      "ipa": "/nalaˈka/"
+    },
+    "hard": {
+      "ilocano": "Narigat",
+      "ipa": "/naɾiˈɡat/"
+    },
+    "difficult": {
+      "ilocano": "Narigat",
+      "ipa": "/naɾiˈɡat/"
+    },
+    "same": {
+      "ilocano": "Agpada",
+      "ipa": "/aɡpaˈda/"
+    },
+    "different": {
+      "ilocano": "Sabali",
+      "ipa": "/sabaˈli/"
+    },
+    "busy": {
+      "ilocano": "Okupado",
+      "ipa": "/okupaˈdo/"
+    },
+    "full": {
+      "ilocano": "Napno",
+      "ipa": "/napˈno/"
+    },
+    "empty": {
+      "ilocano": "Awan nagyan",
+      "ipa": "/aˈwan naɡˈjan/"
+    },
+    "heavy": {
+      "ilocano": "Nadagsen",
+      "ipa": "/nadaɡˈsɛn/"
+    },
+    "long": {
+      "ilocano": "Atiddog",
+      "ipa": "/atidˈdoɡ/"
+    },
+    "short": {
+      "ilocano": "Ababa",
+      "ipa": "/abaˈba/"
+    },
+    "near": {
+      "ilocano": "Asideg",
+      "ipa": "/asiˈdɛɡ/"
+    },
+    "far": {
+      "ilocano": "Adayo",
+      "ipa": "/adaˈjo/"
+    },
+    "early": {
+      "ilocano": "Nasapa",
+      "ipa": "/nasaˈpa/"
+    },
+    "late": {
+      "ilocano": "Nalatak",
+      "ipa": "/nalaˈtak/"
+    },
+    "strong": {
+      "ilocano": "Napigsa",
+      "ipa": "/napiɡˈsa/"
+    },
+    "weak": {
+      "ilocano": "Nakapsut",
+      "ipa": "/nakapˈsut/"
+    },
+    "safe": {
+      "ilocano": "Natalged",
+      "ipa": "/natalˈɡɛd/"
+    },
+    "quiet": {
+      "ilocano": "Naulimek",
+      "ipa": "/na.uliˈmɛk/"
+    },
+    "sweet": {
+      "ilocano": "Nasam-it",
+      "ipa": "/nasamˈit/"
+    },
+    "delicious": {
+      "ilocano": "Naimas",
+      "ipa": "/na.iˈmas/"
+    },
+    "right": {
+      "ilocano": "Umno",
+      "ipa": "/umˈno/"
+    },
+    "wrong": {
+      "ilocano": "Biddut",
+      "ipa": "/bidˈdut/"
+    },
+    "true": {
+      "ilocano": "Pudno",
+      "ipa": "/pudˈno/"
+    },
+    "day": {
+      "ilocano": "Aldaw",
+      "ipa": "/alˈdaw/"
+    },
+    "night": {
+      "ilocano": "Rabii",
+      "ipa": "/ɾaˈbi.i/"
+    },
+    "morning": {
+      "ilocano": "Bigat",
+      "ipa": "/ˈbiɡat/"
+    },
+    "afternoon": {
+      "ilocano": "Malem",
+      "ipa": "/ˈmalɛm/"
+    },
+    "today": {
+      "ilocano": "Ita nga aldaw",
+      "ipa": "/iˈta ŋa alˈdaw/"
+    },
+    "tomorrow": {
+      "ilocano": "Inton bigat",
+      "ipa": "/inˈton ˈbiɡat/"
+    },
+    "yesterday": {
+      "ilocano": "Idi kalman",
+      "ipa": "/iˈdi kalˈman/"
+    },
+    "now": {
+      "ilocano": "Ita",
+      "ipa": "/iˈta/"
+    },
+    "later": {
+      "ilocano": "Madamdama",
+      "ipa": "/madamˈdama/"
+    },
+    "always": {
+      "ilocano": "Kanayon",
+      "ipa": "/kanaˈjon/"
+    },
+    "time": {
+      "ilocano": "Oras",
+      "ipa": "/ˈoɾas/"
+    },
+    "year": {
+      "ilocano": "Tawen",
+      "ipa": "/taˈwɛn/"
+    },
+    "month": {
+      "ilocano": "Bulan",
+      "ipa": "/buˈlan/"
+    },
+    "week": {
+      "ilocano": "Lawas",
+      "ipa": "/ˈlawas/"
+    },
+    "sun": {
+      "ilocano": "Init",
+      "ipa": "/ˈinit/"
+    },
+    "rain": {
+      "ilocano": "Tudo",
+      "ipa": "/tuˈdo/"
+    },
+    "wind": {
+      "ilocano": "Angin",
+      "ipa": "/ˈaŋin/"
+    },
+    "fire": {
+      "ilocano": "Apuy",
+      "ipa": "/aˈpuj/"
+    },
+    "tree": {
+      "ilocano": "Kayo",
+      "ipa": "/kaˈjo/"
+    },
+    "dog": {
+      "ilocano": "Aso",
+      "ipa": "/ˈaso/"
+    },
+    "cat": {
+      "ilocano": "Pusa",
+      "ipa": "/ˈpusa/"
+    },
+    "pet": {
+      "ilocano": "Taraken",
+      "ipa": "/taɾaˈkɛn/"
+    },
+    "fish": {
+      "ilocano": "Ikan",
+      "ipa": "/iˈkan/"
+    },
+    "rice": {
+      "ilocano": "Innapuy",
+      "ipa": "/innaˈpuj/"
+    },
+    "milk": {
+      "ilocano": "Gatas",
+      "ipa": "/ˈɡatas/"
+    },
+    "coffee": {
+      "ilocano": "Kape",
+      "ipa": "/kaˈpɛ/"
+    },
+    "bread": {
+      "ilocano": "Tinapay",
+      "ipa": "/tinaˈpaj/"
+    },
+    "fruit": {
+      "ilocano": "Prutas",
+      "ipa": "/ˈpɾutas/"
+    },
+    "red": {
+      "ilocano": "Nalabaga",
+      "ipa": "/nalabaˈɡa/"
+    },
+    "blue": {
+      "ilocano": "Asul",
+      "ipa": "/aˈsul/"
+    },
+    "green": {
+      "ilocano": "Berde",
+      "ipa": "/ˈbɛɾdɛ/"
+    },
+    "yellow": {
+      "ilocano": "Duyaw",
+      "ipa": "/duˈjaw/"
+    },
+    "white": {
+      "ilocano": "Puraw",
+      "ipa": "/puˈɾaw/"
+    },
+    "black": {
+      "ilocano": "Nangisit",
+      "ipa": "/naŋiˈsit/"
+    },
+    "one": {
+      "ilocano": "Maysa",
+      "ipa": "/majˈsa/"
+    },
+    "two": {
+      "ilocano": "Dua",
+      "ipa": "/duˈa/"
+    },
+    "three": {
+      "ilocano": "Tallo",
+      "ipa": "/talˈlo/"
+    },
+    "four": {
+      "ilocano": "Uppat",
+      "ipa": "/upˈpat/"
+    },
+    "five": {
+      "ilocano": "Lima",
+      "ipa": "/liˈma/"
+    },
+    "six": {
+      "ilocano": "Innem",
+      "ipa": "/inˈnɛm/"
+    },
+    "seven": {
+      "ilocano": "Pito",
+      "ipa": "/piˈto/"
+    },
+    "eight": {
+      "ilocano": "Walo",
+      "ipa": "/waˈlo/"
+    },
+    "nine": {
+      "ilocano": "Siam",
+      "ipa": "/siˈam/"
+    },
+    "ten": {
+      "ilocano": "Sangapulo",
+      "ipa": "/saŋapuˈlo/"
+    },
+    "finish": {
+      "ilocano": "Nalpas",
+      "ipa": "/nalˈpas/"
+    },
+    "done": {
+      "ilocano": "Nalpas",
+      "ipa": "/nalˈpas/"
+    },
+    "again": {
+      "ilocano": "Manen",
+      "ipa": "/maˈnɛn/"
+    },
+    "more": {
+      "ilocano": "Adu pay",
+      "ipa": "/aˈdu paj/"
+    },
+    "all": {
+      "ilocano": "Amin",
+      "ipa": "/ˈamin/"
+    },
+    "here": {
+      "ilocano": "Ditoy",
+      "ipa": "/diˈtoj/"
+    },
+    "there": {
+      "ilocano": "Idiay",
+      "ipa": "/idˈjaj/"
+    },
+    "inside": {
+      "ilocano": "Unneg",
+      "ipa": "/unˈnɛɡ/"
+    },
+    "outside": {
+      "ilocano": "Ruar",
+      "ipa": "/ɾuˈaɾ/"
+    },
+    "left": {
+      "ilocano": "Kanigid",
+      "ipa": "/kaniˈɡid/"
+    },
+    "right hand": {
+      "ilocano": "Kanawan",
+      "ipa": "/kanaˈwan/"
+    },
+    "up": {
+      "ilocano": "Ngato",
+      "ipa": "/ˈŋato/"
+    },
+    "down": {
+      "ilocano": "Baba",
+      "ipa": "/baˈba/"
+    },
+    "computer": {
+      "ilocano": "Kompiuter",
+      "ipa": "/komˈpjutɛɾ/"
+    },
+    "internet": {
+      "ilocano": "Internet",
+      "ipa": "/intɛɾˈnɛt/"
+    },
+    "phone": {
+      "ilocano": "Telepono",
+      "ipa": "/tɛlɛˈpono/"
+    },
+    "car": {
+      "ilocano": "Kotse",
+      "ipa": "/ˈkotʃɛ/"
+    },
+    "gas": {
+      "ilocano": "Gasolina",
+      "ipa": "/ɡasoˈlina/"
+    },
+    "road": {
+      "ilocano": "Dalan",
+      "ipa": "/daˈlan/"
+    },
+    "church": {
+      "ilocano": "Simbaan",
+      "ipa": "/simbaˈan/"
+    },
+    "market": {
+      "ilocano": "Tiendaan",
+      "ipa": "/tjɛndaˈan/"
+    },
+    "city": {
+      "ilocano": "Siudad",
+      "ipa": "/sjuˈdad/"
+    },
+    "interpreter": {
+      "ilocano": "Mangipatarus",
+      "ipa": "/maŋipataˈɾus/"
+    },
+    "thank": {
+      "ilocano": "Agyaman",
+      "ipa": "/aɡjaˈman/"
+    },
+    "5 dollars": {
+      "ilocano": "Lima a doliar",
+      "ipa": "/liˈma a dolˈjaɾ/"
+    },
+    "9 oclock": {
+      "ilocano": "Alas nuebe",
+      "ipa": "/aˈlas nwɛˈbɛ/"
+    },
+    "about": {
+      "ilocano": "Maipapan",
+      "ipa": "/majpaˈpan/"
+    },
+    "accent": {
+      "ilocano": "Punto ti panagsao",
+      "ipa": ""
+    },
+    "accept": {
+      "ilocano": "Awaten",
+      "ipa": "/awaˈtɛn/"
+    },
+    "accomplish": {
+      "ilocano": "Iringpas",
+      "ipa": "/iɾiŋˈpas/"
+    },
+    "accordion": {
+      "ilocano": "Akordion",
+      "ipa": "/akoɾˈdjon/"
+    },
+    "acquire": {
+      "ilocano": "Magun-od",
+      "ipa": "/maɡunˈod/"
+    },
+    "airplane": {
+      "ilocano": "Eroplano",
+      "ipa": "/ɛɾoˈplano/"
+    },
+    "alcohol": {
+      "ilocano": "Alkohol",
+      "ipa": "/alkoˈhol/"
+    },
+    "apple": {
+      "ilocano": "Mansanas",
+      "ipa": "/mansaˈnas/"
+    },
+    "attitude": {
+      "ilocano": "Ugali",
+      "ipa": "/uɡaˈli/"
+    },
+    "a little bit": {
+      "ilocano": "Bassit laeng",
+      "ipa": "/basˈsit laˈɛŋ/"
+    },
+    "bathtub": {
+      "ilocano": "Pagdigusan",
+      "ipa": "/paɡdiɡuˈsan/"
+    },
+    "blinds": {
+      "ilocano": "Persiana",
+      "ipa": "/pɛɾˈsjana/"
+    },
+    "borrow": {
+      "ilocano": "Bumulod",
+      "ipa": "/bumuˈlod/"
+    },
+    "camera": {
+      "ilocano": "Kamera",
+      "ipa": "/kaˈmɛɾa/"
+    },
+    "cancer": {
+      "ilocano": "Kanser",
+      "ipa": "/kanˈsɛɾ/"
+    },
+    "canoe": {
+      "ilocano": "Bangka",
+      "ipa": "/baŋˈka/"
+    },
+    "chase": {
+      "ilocano": "Kamaten",
+      "ipa": "/kamaˈtɛn/"
+    },
+    "cheerleader": {
+      "ilocano": "Taga-suporta",
+      "ipa": ""
+    },
+    "cigar": {
+      "ilocano": "Tabako",
+      "ipa": "/tabaˈko/"
+    },
+    "concept": {
+      "ilocano": "Konsepto",
+      "ipa": "/konsɛpˈto/"
+    },
+    "couch": {
+      "ilocano": "Sofa",
+      "ipa": "/soˈfa/"
+    },
+    "curl": {
+      "ilocano": "Kulot",
+      "ipa": "/kuˈlot/"
+    },
+    "doll": {
+      "ilocano": "Munieka",
+      "ipa": "/munˈjɛka/"
+    },
+    "dolphin": {
+      "ilocano": "Dolpin",
+      "ipa": "/dolˈpin/"
+    },
+    "emphasis": {
+      "ilocano": "Panangipaganetget",
+      "ipa": ""
+    },
+    "evening": {
+      "ilocano": "Rabii",
+      "ipa": "/ɾaˈbi.i/"
+    },
+    "for": {
+      "ilocano": "Para iti",
+      "ipa": "/paˈɾa iti/"
+    },
+    "foul": {
+      "ilocano": "Biddut",
+      "ipa": "/bidˈdut/"
+    },
+    "france": {
+      "ilocano": "Pransia",
+      "ipa": "/pɾanˈsja/"
+    },
+    "frog": {
+      "ilocano": "Tukak",
+      "ipa": "/tuˈkak/"
+    },
+    "funny": {
+      "ilocano": "Nakakatkatawa",
+      "ipa": "/nakakatkataˈwa/"
+    },
+    "guess": {
+      "ilocano": "Pugtoan",
+      "ipa": "/puɡtoˈan/"
+    },
+    "gun": {
+      "ilocano": "Paltog",
+      "ipa": "/palˈtoɡ/"
+    },
+    "hammer": {
+      "ilocano": "Martilio",
+      "ipa": "/maɾtiˈljo/"
+    },
+    "improve": {
+      "ilocano": "Pasayaaten",
+      "ipa": "/pasaja.aˈtɛn/"
+    },
+    "kite": {
+      "ilocano": "Ullaw",
+      "ipa": "/ulˈlaw/"
+    },
+    "minute": {
+      "ilocano": "Minuto",
+      "ipa": "/minuˈto/"
+    },
+    "miss": {
+      "ilocano": "Mailiw",
+      "ipa": "/ma.iˈliw/"
+    },
+    "mock": {
+      "ilocano": "Uyawen",
+      "ipa": "/ujaˈwɛn/"
+    },
+    "muscle": {
+      "ilocano": "Lasag",
+      "ipa": "/laˈsaɡ/"
+    },
+    "newspaper": {
+      "ilocano": "Warnakan",
+      "ipa": "/waɾnaˈkan/"
+    },
+    "north": {
+      "ilocano": "Amianan",
+      "ipa": "/amjaˈnan/"
+    },
+    "offhand": {
+      "ilocano": "Dagus-dagus",
+      "ipa": "/daɡus.daˈɡus/"
+    },
+    "onion": {
+      "ilocano": "Lasona",
+      "ipa": "/lasoˈna/"
+    },
+    "perspective": {
+      "ilocano": "Pananaw",
+      "ipa": "/panaˈnaw/"
+    },
+    "pineapple": {
+      "ilocano": "Pinia",
+      "ipa": "/pinˈja/"
+    },
+    "pop": {
+      "ilocano": "Bumtak",
+      "ipa": "/bumˈtak/"
+    },
+    "program": {
+      "ilocano": "Programa",
+      "ipa": "/pɾoɡɾaˈma/"
+    },
+    "pull": {
+      "ilocano": "Guyoden",
+      "ipa": "/ɡujoˈdɛn/"
+    },
+    "radio": {
+      "ilocano": "Radio",
+      "ipa": "/ɾaˈdjo/"
+    },
+    "restaurant": {
+      "ilocano": "Restauran",
+      "ipa": "/ɾɛstauˈɾan/"
+    },
+    "roast": {
+      "ilocano": "Tunoen",
+      "ipa": "/tunoˈɛn/"
+    },
+    "scarf": {
+      "ilocano": "Banda",
+      "ipa": "/banˈda/"
+    },
+    "scissors": {
+      "ilocano": "Kartib",
+      "ipa": "/kaɾˈtib/"
+    },
+    "shave": {
+      "ilocano": "Agkiskis",
+      "ipa": "/aɡkisˈkis/"
+    },
+    "snake": {
+      "ilocano": "Uleg",
+      "ipa": "/uˈlɛɡ/"
+    },
+    "staff": {
+      "ilocano": "Trabahador",
+      "ipa": "/tɾabahaˈdoɾ/"
+    },
+    "stupid": {
+      "ilocano": "Maag",
+      "ipa": "/maˈaɡ/"
+    },
+    "suit": {
+      "ilocano": "Amerikana",
+      "ipa": "/amɛɾikaˈna/"
+    },
+    "suspect": {
+      "ilocano": "Suspetsa",
+      "ipa": "/suspɛtˈsa/"
+    },
+    "switzerland": {
+      "ilocano": "Suisa",
+      "ipa": "/swiˈsa/"
+    },
+    "tail": {
+      "ilocano": "Ipus",
+      "ipa": "/iˈpus/"
+    },
+    "trash": {
+      "ilocano": "Basura",
+      "ipa": "/basuˈɾa/"
+    },
+    "truck": {
+      "ilocano": "Trak",
+      "ipa": "/tɾak/"
+    },
+    "under": {
+      "ilocano": "Iti baba",
+      "ipa": "/iti baˈba/"
+    },
+    "violin": {
+      "ilocano": "Biolin",
+      "ipa": "/bjoˈlin/"
+    },
+    "vitamins": {
+      "ilocano": "Bitamina",
+      "ipa": "/bitamiˈna/"
+    },
+    "workshop": {
+      "ilocano": "Pagtrabahuan",
+      "ipa": "/paɡtɾabahuˈan/"
+    },
+    "zero": {
+      "ilocano": "Sero",
+      "ipa": "/sɛˈɾo/"
+    },
+    "i'm having fun.": {
+      "ilocano": "Naragsakak.",
+      "ipa": ""
+    },
+    "i hope you're having fun.": {
+      "ilocano": "Sapay koma ta naragsak ka.",
+      "ipa": ""
+    },
+    "this is what it will look like.": {
+      "ilocano": "Kastoy ti langana.",
+      "ipa": ""
+    },
+    "after": {
+      "ilocano": "Kalpasan",
+      "ipa": "/kalpaˈsan/"
+    },
+    "alligator": {
+      "ilocano": "Buaya",
+      "ipa": "/buˈaja/"
+    },
+    "animal": {
+      "ilocano": "Ayup",
+      "ipa": "/ˈajup/"
+    },
+    "another": {
+      "ilocano": "Sabali",
+      "ipa": "/saˈbali/"
+    },
+    "any": {
+      "ilocano": "Aniaman",
+      "ipa": "/anjaˈman/"
+    },
+    "arm": {
+      "ilocano": "Takiag",
+      "ipa": "/taˈkjaɡ/"
+    },
+    "aunt": {
+      "ilocano": "Ikit",
+      "ipa": "/ˈikit/"
+    },
+    "awake": {
+      "ilocano": "Nariing",
+      "ipa": "/naˈɾi.iŋ/"
+    },
+    "backyard": {
+      "ilocano": "Likudan ti balay",
+      "ipa": "/likuˈdan ti baˈlaj/"
+    },
+    "balloon": {
+      "ilocano": "Lobo",
+      "ipa": "/ˈlobo/"
+    },
+    "bath": {
+      "ilocano": "Agdigos",
+      "ipa": "/aɡdiˈɡos/"
+    },
+    "because": {
+      "ilocano": "Gapu ta",
+      "ipa": "/ˈɡapu ta/"
+    },
+    "bedroom": {
+      "ilocano": "Kuarto",
+      "ipa": "/ˈkwaɾto/"
+    },
+    "bee": {
+      "ilocano": "Uyokan",
+      "ipa": "/ujoˈkan/"
+    },
+    "before": {
+      "ilocano": "Sakbay",
+      "ipa": "/sakˈbaj/"
+    },
+    "beside": {
+      "ilocano": "Iti abay",
+      "ipa": "/iti ˈabaj/"
+    },
+    "bird": {
+      "ilocano": "Billit",
+      "ipa": "/bilˈlit/"
+    },
+    "blow": {
+      "ilocano": "Puyoten",
+      "ipa": "/pujoˈtɛn/"
+    },
+    "boat": {
+      "ilocano": "Bangka",
+      "ipa": "/baŋˈka/"
+    },
+    "brown": {
+      "ilocano": "Kayumanggi",
+      "ipa": "/kajumaŋˈɡi/"
+    },
+    "bug": {
+      "ilocano": "Insekto",
+      "ipa": "/insɛkˈto/"
+    },
+    "callonphone": {
+      "ilocano": "Umawag iti telepono",
+      "ipa": "/umaˈwaɡ iti tɛlɛˈpono/"
+    },
+    "call on phone": {
+      "ilocano": "Umawag iti telepono",
+      "ipa": "/umaˈwaɡ iti tɛlɛˈpono/"
+    },
+    "can": {
+      "ilocano": "Mabalin",
+      "ipa": "/mabaˈlin/"
+    },
+    "carrot": {
+      "ilocano": "Karot",
+      "ipa": "/ˈkaɾot/"
+    },
+    "cereal": {
+      "ilocano": "Sereal",
+      "ipa": "/sɛɾɛˈal/"
+    },
+    "cheek": {
+      "ilocano": "Pingping",
+      "ipa": "/piŋˈpiŋ/"
+    },
+    "chin": {
+      "ilocano": "Timid",
+      "ipa": "/ˈtimid/"
+    },
+    "chocolate": {
+      "ilocano": "Tsokolate",
+      "ipa": "/tʃokoˈlatɛ/"
+    },
+    "closet": {
+      "ilocano": "Aparador",
+      "ipa": "/apaɾaˈdoɾ/"
+    },
+    "cloud": {
+      "ilocano": "Ulep",
+      "ipa": "/ˈulɛp/"
+    },
+    "clown": {
+      "ilocano": "Payaso",
+      "ipa": "/paˈjaso/"
+    },
+    "cow": {
+      "ilocano": "Baka",
+      "ipa": "/ˈbaka/"
+    },
+    "cowboy": {
+      "ilocano": "Koboy",
+      "ipa": "/ˈkoboj/"
+    },
+    "cut": {
+      "ilocano": "Puted",
+      "ipa": "/puˈtɛd/"
+    },
+    "cute": {
+      "ilocano": "Nakaay-ayat",
+      "ipa": "/naka.ajˈajat/"
+    },
+    "dance": {
+      "ilocano": "Sala",
+      "ipa": "/ˈsala/"
+    },
+    "donkey": {
+      "ilocano": "Asno",
+      "ipa": "/ˈasno/"
+    },
+    "drawer": {
+      "ilocano": "Kahon",
+      "ipa": "/kaˈhon/"
+    },
+    "drop": {
+      "ilocano": "Matnag",
+      "ipa": "/matˈnaɡ/"
+    },
+    "dry": {
+      "ilocano": "Namaga",
+      "ipa": "/namaˈɡa/"
+    },
+    "dryer": {
+      "ilocano": "Pagpamaga",
+      "ipa": "/paɡpamaˈɡa/"
+    },
+    "duck": {
+      "ilocano": "Pato",
+      "ipa": "/ˈpato/"
+    },
+    "ear": {
+      "ilocano": "Lapayag",
+      "ipa": "/lapaˈjaɡ/"
+    },
+    "elephant": {
+      "ilocano": "Elepante",
+      "ipa": "/ɛlɛˈpantɛ/"
+    },
+    "every": {
+      "ilocano": "Tunggal",
+      "ipa": "/tuŋˈɡal/"
+    },
+    "eye": {
+      "ilocano": "Mata",
+      "ipa": "/maˈta/"
+    },
+    "face": {
+      "ilocano": "Rupa",
+      "ipa": "/ˈɾupa/"
+    },
+    "fall": {
+      "ilocano": "Matnag",
+      "ipa": "/matˈnaɡ/"
+    },
+    "farm": {
+      "ilocano": "Talon",
+      "ipa": "/ˈtalon/"
+    },
+    "feet": {
+      "ilocano": "Saka",
+      "ipa": "/ˈsaka/"
+    },
+    "finger": {
+      "ilocano": "Ramay",
+      "ipa": "/ɾaˈmaj/"
+    },
+    "fireman": {
+      "ilocano": "Bombero",
+      "ipa": "/bomˈbɛɾo/"
+    },
+    "first": {
+      "ilocano": "Umuna",
+      "ipa": "/umuˈna/"
+    },
+    "flag": {
+      "ilocano": "Bandera",
+      "ipa": "/banˈdɛɾa/"
+    },
+    "flower": {
+      "ilocano": "Sabong",
+      "ipa": "/ˈsaboŋ/"
+    },
+    "frenchfries": {
+      "ilocano": "Pritong patatas",
+      "ipa": "/pɾiˈtoŋ paˈtatas/"
+    },
+    "french fries": {
+      "ilocano": "Pritong patatas",
+      "ipa": "/pɾiˈtoŋ paˈtatas/"
+    },
+    "garbage": {
+      "ilocano": "Basura",
+      "ipa": "/baˈsuɾa/"
+    },
+    "gift": {
+      "ilocano": "Regalo",
+      "ipa": "/ɾɛˈɡalo/"
+    },
+    "giraffe": {
+      "ilocano": "Hirapa",
+      "ipa": "/hiˈɾapa/"
+    },
+    "glasswindow": {
+      "ilocano": "Sarming a tawa",
+      "ipa": "/saɾˈmiŋ a ˈtawa/"
+    },
+    "glass window": {
+      "ilocano": "Sarming a tawa",
+      "ipa": "/saɾˈmiŋ a ˈtawa/"
+    },
+    "goose": {
+      "ilocano": "Ganso",
+      "ipa": "/ˈɡanso/"
+    },
+    "grandma": {
+      "ilocano": "Lola",
+      "ipa": "/ˈlola/"
+    },
+    "grandpa": {
+      "ilocano": "Lolo",
+      "ipa": "/ˈlolo/"
+    },
+    "grass": {
+      "ilocano": "Ruot",
+      "ipa": "/ˈɾu.ot/"
+    },
+    "gum": {
+      "ilocano": "Tsinggam",
+      "ipa": "/ˈtʃiŋɡam/"
+    },
+    "hair": {
+      "ilocano": "Buok",
+      "ipa": "/buˈok/"
+    },
+    "hat": {
+      "ilocano": "Kallugong",
+      "ipa": "/kalluˈɡoŋ/"
+    },
+    "hate": {
+      "ilocano": "Gura",
+      "ipa": "/ˈɡuɾa/"
+    },
+    "have": {
+      "ilocano": "Adda",
+      "ipa": "/adˈda/"
+    },
+    "haveto": {
+      "ilocano": "Masapul a",
+      "ipa": "/masaˈpul a/"
+    },
+    "have to": {
+      "ilocano": "Masapul a",
+      "ipa": "/masaˈpul a/"
+    },
+    "head": {
+      "ilocano": "Ulo",
+      "ipa": "/ˈulo/"
+    },
+    "helicopter": {
+      "ilocano": "Helikopter",
+      "ipa": "/hɛlikopˈtɛɾ/"
+    },
+    "hen": {
+      "ilocano": "Upa",
+      "ipa": "/ˈupa/"
+    },
+    "hesheit": {
+      "ilocano": "Isuna",
+      "ipa": "/isuˈna/"
+    },
+    "he / she / it": {
+      "ilocano": "Isuna",
+      "ipa": "/isuˈna/"
+    },
+    "hide": {
+      "ilocano": "Aglemmeng",
+      "ipa": "/aɡlɛmˈmɛŋ/"
+    },
+    "high": {
+      "ilocano": "Nangato",
+      "ipa": "/naŋaˈto/"
+    },
+    "horse": {
+      "ilocano": "Kabalio",
+      "ipa": "/kabaˈljo/"
+    },
+    "icecream": {
+      "ilocano": "Sorbetes",
+      "ipa": "/soɾˈbɛtɛs/"
+    },
+    "ice cream": {
+      "ilocano": "Sorbetes",
+      "ipa": "/soɾˈbɛtɛs/"
+    },
+    "if": {
+      "ilocano": "No",
+      "ipa": "/no/"
+    },
+    "into": {
+      "ilocano": "Iti uneg",
+      "ipa": "/iti ˈunɛɡ/"
+    },
+    "jacket": {
+      "ilocano": "Diaket",
+      "ipa": "/ˈdjakɛt/"
+    },
+    "jeans": {
+      "ilocano": "Maong",
+      "ipa": "/maˈoŋ/"
+    },
+    "jump": {
+      "ilocano": "Lagto",
+      "ipa": "/laɡˈto/"
+    },
+    "kiss": {
+      "ilocano": "Agek",
+      "ipa": "/aˈɡɛk/"
+    },
+    "kitty": {
+      "ilocano": "Kuting",
+      "ipa": "/kuˈtiŋ/"
+    },
+    "lamp": {
+      "ilocano": "Lampara",
+      "ipa": "/lamˈpaɾa/"
+    },
+    "lion": {
+      "ilocano": "Leon",
+      "ipa": "/lɛˈon/"
+    },
+    "lips": {
+      "ilocano": "Bibig",
+      "ipa": "/biˈbiɡ/"
+    },
+    "loud": {
+      "ilocano": "Napigsa",
+      "ipa": "/napiɡˈsa/"
+    },
+    "mad": {
+      "ilocano": "Nakaunget",
+      "ipa": "/nakauˈŋɛt/"
+    },
+    "many": {
+      "ilocano": "Adu",
+      "ipa": "/aˈdu/"
+    },
+    "minemy": {
+      "ilocano": "Kukuak",
+      "ipa": "/kuˈkwak/"
+    },
+    "mine / my": {
+      "ilocano": "Kukuak",
+      "ipa": "/kuˈkwak/"
+    },
+    "mitten": {
+      "ilocano": "Guantes",
+      "ipa": "/ˈɡwantɛs/"
+    },
+    "moon": {
+      "ilocano": "Bulan",
+      "ipa": "/ˈbulan/"
+    },
+    "mouse": {
+      "ilocano": "Bao",
+      "ipa": "/baˈo/"
+    },
+    "mouth": {
+      "ilocano": "Ngiwat",
+      "ipa": "/ˈŋiwat/"
+    },
+    "nap": {
+      "ilocano": "Agturog biit",
+      "ipa": "/aɡtuˈɾoɡ biˈit/"
+    },
+    "napkin": {
+      "ilocano": "Serbilieta",
+      "ipa": "/sɛɾbilˈjɛta/"
+    },
+    "noisy": {
+      "ilocano": "Naariwawa",
+      "ipa": "/na.aɾiˈwawa/"
+    },
+    "nose": {
+      "ilocano": "Agong",
+      "ipa": "/aˈɡoŋ/"
+    },
+    "nuts": {
+      "ilocano": "Mani",
+      "ipa": "/maˈni/"
+    },
+    "on": {
+      "ilocano": "Iti rabaw",
+      "ipa": "/iti ɾaˈbaw/"
+    },
+    "orange": {
+      "ilocano": "Kahel",
+      "ipa": "/kaˈhɛl/"
+    },
+    "owie": {
+      "ilocano": "Nasakit",
+      "ipa": "/nasaˈkit/"
+    },
+    "owl": {
+      "ilocano": "Kullaaw",
+      "ipa": "/kullaˈaw/"
+    },
+    "pajamas": {
+      "ilocano": "Padyama",
+      "ipa": "/padˈjama/"
+    },
+    "pen": {
+      "ilocano": "Bolpen",
+      "ipa": "/bolˈpɛn/"
+    },
+    "pencil": {
+      "ilocano": "Lapis",
+      "ipa": "/ˈlapis/"
+    },
+    "penny": {
+      "ilocano": "Sentimo",
+      "ipa": "/sɛnˈtimo/"
+    },
+    "pig": {
+      "ilocano": "Baboy",
+      "ipa": "/ˈbaboj/"
+    },
+    "pizza": {
+      "ilocano": "Pitsa",
+      "ipa": "/ˈpitsa/"
+    },
+    "police": {
+      "ilocano": "Pulis",
+      "ipa": "/puˈlis/"
+    },
+    "pool": {
+      "ilocano": "Paglanguyan",
+      "ipa": "/paɡlaŋuˈjan/"
+    },
+    "potty": {
+      "ilocano": "Kasilias",
+      "ipa": "/kasiˈljas/"
+    },
+    "pretend": {
+      "ilocano": "Aginkukuna",
+      "ipa": "/aɡinkukuˈna/"
+    },
+    "pretty": {
+      "ilocano": "Napintas",
+      "ipa": "/napinˈtas/"
+    },
+    "puppy": {
+      "ilocano": "Uken",
+      "ipa": "/ˈukɛn/"
+    },
+    "puzzle": {
+      "ilocano": "Pasel",
+      "ipa": "/paˈsɛl/"
+    },
+    "refrigerator": {
+      "ilocano": "Pridyider",
+      "ipa": "/pɾidjiˈdɛɾ/"
+    },
+    "ride": {
+      "ilocano": "Aglugan",
+      "ipa": "/aɡluˈɡan/"
+    },
+    "shhh": {
+      "ilocano": "Ulimek",
+      "ipa": "/uliˈmɛk/"
+    },
+    "shirt": {
+      "ilocano": "Bado",
+      "ipa": "/ˈbado/"
+    },
+    "shoe": {
+      "ilocano": "Sapatos",
+      "ipa": "/saˈpatos/"
+    },
+    "shower": {
+      "ilocano": "Agdigos",
+      "ipa": "/aɡdiˈɡos/"
+    },
+    "sleepy": {
+      "ilocano": "Makaturturog",
+      "ipa": "/makatuɾtuˈɾoɡ/"
+    },
+    "snack": {
+      "ilocano": "Merienda",
+      "ipa": "/mɛɾˈjɛnda/"
+    },
+    "snow": {
+      "ilocano": "Niebe",
+      "ipa": "/ˈnjɛbɛ/"
+    },
+    "stairs": {
+      "ilocano": "Agdan",
+      "ipa": "/aɡˈdan/"
+    },
+    "stay": {
+      "ilocano": "Agbati",
+      "ipa": "/aɡbaˈti/"
+    },
+    "sticky": {
+      "ilocano": "Napigket",
+      "ipa": "/napiɡˈkɛt/"
+    },
+    "store": {
+      "ilocano": "Tindahan",
+      "ipa": "/tindaˈhan/"
+    },
+    "story": {
+      "ilocano": "Istoria",
+      "ipa": "/istoˈɾja/"
+    },
+    "stuck": {
+      "ilocano": "Naipit",
+      "ipa": "/na.iˈpit/"
+    },
+    "taste": {
+      "ilocano": "Ramanan",
+      "ipa": "/ɾamaˈnan/"
+    },
+    "thankyou": {
+      "ilocano": "Agyamanak",
+      "ipa": "/aɡjamaˈnak/"
+    },
+    "tiger": {
+      "ilocano": "Tigre",
+      "ipa": "/ˈtiɡɾɛ/"
+    },
+    "tongue": {
+      "ilocano": "Dila",
+      "ipa": "/ˈdila/"
+    },
+    "tooth": {
+      "ilocano": "Ngipen",
+      "ipa": "/ˈŋipɛn/"
+    },
+    "toothbrush": {
+      "ilocano": "Sepilio ti ngipen",
+      "ipa": "/sɛpiˈljo ti ˈŋipɛn/"
+    },
+    "touch": {
+      "ilocano": "Sagiden",
+      "ipa": "/saɡiˈdɛn/"
+    },
+    "toy": {
+      "ilocano": "Ay-ayam",
+      "ipa": "/aj.aˈjam/"
+    },
+    "tv": {
+      "ilocano": "Telebision",
+      "ipa": "/tɛlɛbisˈjon/"
+    },
+    "uncle": {
+      "ilocano": "Uliteg",
+      "ipa": "/uliˈtɛɡ/"
+    },
+    "underwear": {
+      "ilocano": "Karsonsilio",
+      "ipa": "/kaɾsonsiˈljo/"
+    },
+    "vacuum": {
+      "ilocano": "Pagdalus",
+      "ipa": "/paɡdaˈlus/"
+    },
+    "wake": {
+      "ilocano": "Agriing",
+      "ipa": "/aɡˈɾi.iŋ/"
+    },
+    "wet": {
+      "ilocano": "Nabasa",
+      "ipa": "/nabaˈsa/"
+    },
+    "weus": {
+      "ilocano": "Datayo",
+      "ipa": "/daˈtajo/"
+    },
+    "we / us": {
+      "ilocano": "Datayo",
+      "ipa": "/daˈtajo/"
+    },
+    "wolf": {
+      "ilocano": "Lobo",
+      "ipa": "/ˈlobo/"
+    },
+    "yourself": {
+      "ilocano": "Bagim",
+      "ipa": "/baˈɡim/"
+    },
+    "yucky": {
+      "ilocano": "Nakarimrimon",
+      "ipa": "/nakaɾimɾiˈmon/"
+    },
+    "zebra": {
+      "ilocano": "Sebra",
+      "ipa": "/ˈsɛbɾa/"
+    },
+    "zipper": {
+      "ilocano": "Siper",
+      "ipa": "/ˈsipɛɾ/"
+    },
+    "accident": {
+      "ilocano": "Aksidente",
+      "ipa": "/aksidɛnˈtɛ/"
+    },
+    "africa": {
+      "ilocano": "Aprika",
+      "ipa": "/apɾiˈka/"
+    },
+    "basketball": {
+      "ilocano": "Basketbol",
+      "ipa": "/baskɛtˈbol/"
+    },
+    "birthday": {
+      "ilocano": "Kasangay",
+      "ipa": "/kasaˈŋaj/"
+    },
+    "bowling": {
+      "ilocano": "Boling",
+      "ipa": "/ˈboliŋ/"
+    },
+    "but": {
+      "ilocano": "Ngem",
+      "ipa": "/ŋɛm/"
+    },
+    "candy": {
+      "ilocano": "Kendi",
+      "ipa": "/ˈkɛndi/"
+    },
+    "change": {
+      "ilocano": "Sukatan",
+      "ipa": "/sukaˈtan/"
+    },
+    "cheat": {
+      "ilocano": "Agkusit",
+      "ipa": "/aɡkuˈsit/"
+    },
+    "clothes": {
+      "ilocano": "Kawes",
+      "ipa": "/kaˈwɛs/"
+    },
+    "color": {
+      "ilocano": "Maris",
+      "ipa": "/maˈɾis/"
+    },
+    "cool": {
+      "ilocano": "Nalamiis",
+      "ipa": "/nalamiˈis/"
+    },
+    "corn": {
+      "ilocano": "Mais",
+      "ipa": "/maˈis/"
+    },
+    "cousin": {
+      "ilocano": "Kasinsin",
+      "ipa": "/kasinˈsin/"
+    },
+    "dark": {
+      "ilocano": "Nasipnget",
+      "ipa": "/nasipˈŋɛt/"
+    },
+    "decide": {
+      "ilocano": "Agdesision",
+      "ipa": "/aɡdɛsisˈjon/"
+    },
+    "enjoy": {
+      "ilocano": "Agragsak",
+      "ipa": "/aɡɾaɡˈsak/"
+    },
+    "graduate": {
+      "ilocano": "Agturpos",
+      "ipa": "/aɡtuɾˈpos/"
+    },
+    "hearing": {
+      "ilocano": "Makadingngeg",
+      "ipa": "/makadiŋˈŋɛɡ/"
+    },
+    "language": {
+      "ilocano": "Pagsasao",
+      "ipa": "/paɡsaˈsao/"
+    },
+    "last": {
+      "ilocano": "Maudi",
+      "ipa": "/ma.uˈdi/"
+    },
+    "letter": {
+      "ilocano": "Surat",
+      "ipa": "/suˈɾat/"
+    },
+    "paint": {
+      "ilocano": "Pinta",
+      "ipa": "/pinˈta/"
+    },
+    "pink": {
+      "ilocano": "Derosa",
+      "ipa": "/dɛˈɾosa/"
+    },
+    "purple": {
+      "ilocano": "Ubi",
+      "ipa": "/uˈbi/"
+    },
+    "secretary": {
+      "ilocano": "Sekretario",
+      "ipa": "/sɛkɾɛtaˈɾjo/"
+    },
+    "son": {
+      "ilocano": "Anak a lalaki",
+      "ipa": "/aˈnak a lalaˈki/"
+    },
+    "tall": {
+      "ilocano": "Natayag",
+      "ipa": "/nataˈjaɡ/"
+    },
+    "thanksgiving": {
+      "ilocano": "Panagyaman",
+      "ipa": "/panaɡjaˈman/"
+    },
+    "thin": {
+      "ilocano": "Nakuttong",
+      "ipa": "/nakutˈtoŋ/"
+    },
+    "thursday": {
+      "ilocano": "Huebes",
+      "ipa": "/ˈhwɛbɛs/"
+    },
+    "0": {
+      "ilocano": "Sero",
+      "ipa": "/sɛˈɾo/"
+    },
+    "1": {
+      "ilocano": "Maysa",
+      "ipa": "/majˈsa/"
+    },
+    "2": {
+      "ilocano": "Dua",
+      "ipa": "/ˈdwa/"
+    },
+    "3": {
+      "ilocano": "Tallo",
+      "ipa": "/talˈlo/"
+    },
+    "4": {
+      "ilocano": "Uppat",
+      "ipa": "/upˈpat/"
+    },
+    "5": {
+      "ilocano": "Lima",
+      "ipa": "/liˈma/"
+    },
+    "6": {
+      "ilocano": "Innem",
+      "ipa": "/inˈnɛm/"
+    },
+    "7": {
+      "ilocano": "Pito",
+      "ipa": "/piˈto/"
+    },
+    "8": {
+      "ilocano": "Walo",
+      "ipa": "/waˈlo/"
+    },
+    "9": {
+      "ilocano": "Siam",
+      "ipa": "/ˈsjam/"
+    }
   }
 }

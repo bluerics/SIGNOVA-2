@@ -39,9 +39,9 @@ class HandTrackerService {
           },
           runningMode: 'VIDEO',
           numHands: 2,
-          minHandDetectionConfidence: 0.72,
-          minHandPresenceConfidence: 0.7,
-          minTrackingConfidence: 0.68,
+          minHandDetectionConfidence: 0.45,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.35,
         })
         this.delegate = 'GPU'
       } catch {
@@ -52,9 +52,9 @@ class HandTrackerService {
           },
           runningMode: 'VIDEO',
           numHands: 2,
-          minHandDetectionConfidence: 0.72,
-          minHandPresenceConfidence: 0.7,
-          minTrackingConfidence: 0.68,
+          minHandDetectionConfidence: 0.45,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.35,
         })
         this.delegate = 'CPU'
       }

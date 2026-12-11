@@ -6,6 +6,7 @@
   "description": "SIGNOVA — American Sign Language to Ilocano Speech & Text Translator GUI (Laptop Simulation)",
   "scripts": {
     "dev": "vite",
+    "server": "python -m uvicorn backend.signova_server:app --host 127.0.0.1 --port 8010",
     "build": "vite build",
     "preview": "vite preview"
   },
