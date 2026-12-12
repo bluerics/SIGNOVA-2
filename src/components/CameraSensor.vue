@@ -45,6 +45,10 @@ const handTrackState = {
 const HANDS_OFF_FINALIZE_MS = 1400
 const HANDS_OFF_GRACE_MS = 260 // Ignore brief motion-blur hand drop before starting countdown
 
+// 7 Upper-Body Pose Anchor Indices (MediaPipe Pose 33-point layout):
+// 0=Nose, 2=Left Eye, 5=Right Eye, 11=Left Shoulder, 12=Right Shoulder, 13=Left Elbow, 14=Right Elbow
+const POSE_ANCHOR_INDICES = [0, 2, 5, 11, 12, 13, 14]
+
 const HAND_CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4],
   [0, 5], [5, 6], [6, 7], [7, 8],
@@ -58,6 +62,8 @@ let mediaStream = null
 let animFrameId = null
 let lastVideoTime = -1
 let lastDetectTimestamp = 0
+let poseFrameCounter = 0
+let cachedPoseLandmarks = null
 let voteBuffer = []
 let raw126Buffer = []
 let lastNeuralCallMs = 0
@@ -71,6 +77,9 @@ let lockedSignId = null
 let lastHandSeenMs = 0
 let handsLeftAtMs = 0
 let hadHandsForPhrase = false
+let unconfirmedGestureFrames = []
+let tailFlushAttempted = false
+let tailFlushInFlight = false
 let frameTimestamps = []
 let smoothedLatencyMs = 0
 let lastStoreSyncMs = 0
@@ -224,7 +233,35 @@ function renderSingleHand(ctx, side, st, w, h, alpha = 1) {
   ctx.restore()
 }
 
-function drawLandmarks(landmarksList, handednessList, video) {
+function drawPoseAnchors(ctx, poseLm, w, h) {
+  if (!showTrackerBox.value || !poseLm || poseLm.length < 15) return
+  ctx.save()
+  ctx.strokeStyle = 'rgba(45, 212, 191, 0.32)'
+  ctx.lineWidth = 1.6
+  ctx.setLineDash([4, 4])
+  const pairs = [[11, 12], [11, 13], [12, 14]]
+  for (const [a, b] of pairs) {
+    const pa = poseLm[a]
+    const pb = poseLm[b]
+    if (!pa || !pb) continue
+    ctx.beginPath()
+    ctx.moveTo(pa.x * w, pa.y * h)
+    ctx.lineTo(pb.x * w, pb.y * h)
+    ctx.stroke()
+  }
+  ctx.setLineDash([])
+  for (const idx of POSE_ANCHOR_INDICES) {
+    const pt = poseLm[idx]
+    if (!pt) continue
+    ctx.beginPath()
+    ctx.arc(pt.x * w, pt.y * h, idx === 0 ? 4.0 : 3.0, 0, Math.PI * 2)
+    ctx.fillStyle = idx === 0 ? 'rgba(94, 234, 212, 0.72)' : 'rgba(45, 212, 191, 0.52)'
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+function drawLandmarks(landmarksList, handednessList, video, poseLm = null) {
   const canvas = canvasEl.value
   if (!canvas || !video) return
   const w = video.videoWidth || 640
@@ -236,6 +273,10 @@ function drawLandmarks(landmarksList, handednessList, video) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.clearRect(0, 0, w, h)
+
+  if (poseLm) {
+    drawPoseAnchors(ctx, poseLm, w, h)
+  }
 
   const now = performance.now()
   const seenSides = new Set()
@@ -347,8 +388,8 @@ function drawLandmarks(landmarksList, handednessList, video) {
   }
 }
 
-function extract126Frame(landmarksList, handednessList) {
-  const frame = new Array(126).fill(0)
+function extract147Frame(landmarksList, handednessList, poseLm = null) {
+  const frame = new Array(147).fill(0)
   let leftFilled = false
   let rightFilled = false
 
@@ -373,6 +414,18 @@ function extract126Frame(landmarksList, handednessList) {
       frame[offset + j * 3 + 2] = pt.z
     }
   }
+
+  // Append 7 Upper-Body Pose Anchors [126..146]: nose, L/R eye, L/R shoulder, L/R elbow
+  if (poseLm && poseLm.length >= 15) {
+    for (let k = 0; k < POSE_ANCHOR_INDICES.length; k++) {
+      const pt = poseLm[POSE_ANCHOR_INDICES[k]]
+      if (!pt) continue
+      const off = 126 + k * 3
+      frame[off] = pt.x
+      frame[off + 1] = pt.y
+      frame[off + 2] = pt.z
+    }
+  }
   return frame
 }
 
@@ -390,9 +443,9 @@ async function runNeuralInference(framesSnapshot, handsCount, currentFps) {
   const threshold = store.settings.neuralConfidenceThreshold
   store.setLiveNeuralPredictions(res.topK, framesSnapshot.length)
 
-  // Continuous multi-sign detection: accepts either clear threshold hit OR strong top-1/top-2 margin
-  const strongMargin = second ? top.confidence >= 0.26 && top.confidence >= second.confidence * 1.75 : false
-  const passesThreshold = top.confidence >= threshold || strongMargin
+  // Continuous multi-sign detection: accepts clear threshold hit OR strong top-1/top-2 margin
+  const strongMargin = second ? top.confidence >= 0.24 && top.confidence >= second.confidence * 1.65 : false
+  const passesThreshold = top.confidence >= Math.min(threshold, 0.30) || strongMargin
 
   if (passesThreshold) {
     if (neuralStreakLabel === top.label) {
@@ -402,17 +455,18 @@ async function runNeuralInference(framesSnapshot, handsCount, currentFps) {
       neuralStreakCount = 1
     }
 
-    // High-confidence signs confirm in 1 window; moderate-confidence signs confirm in 2 windows
-    const neededStreak = top.confidence >= 0.55 ? 1 : 2
+    // High-confidence or clear-margin signs confirm in 1 window; moderate signs confirm in 2 windows
+    const neededStreak = top.confidence >= 0.45 || (strongMargin && top.confidence >= 0.30) ? 1 : 2
     const progress = Math.min(1, neuralStreakCount / neededStreak)
     const isDifferentSign = top.label !== lastConfirmedNeuralLabel
-    const cooldownPassed = isDifferentSign || now - lastConfirmedNeuralAt > 2200
+    const cooldownPassed = isDifferentSign || now - lastConfirmedNeuralAt > 1800
 
     if (neuralStreakCount >= neededStreak && cooldownPassed) {
       lastConfirmedNeuralLabel = top.label
       lastConfirmedNeuralAt = now
       neuralStreakCount = 0
       hadHandsForPhrase = true
+      unconfirmedGestureFrames = []
       if (videoTestMode.value) clipLockedAnySign = true
       // Keep only the last 6 transition frames so the next continuous sign captures fast without blending!
       raw126Buffer = raw126Buffer.slice(-6)
@@ -456,6 +510,30 @@ async function runNeuralInference(framesSnapshot, handsCount, currentFps) {
   }
 }
 
+async function flushCompletedGestureOnHandsOff(framesSnapshot) {
+  if (tailFlushInFlight || !framesSnapshot || framesSnapshot.length < 6) return
+  tailFlushInFlight = true
+  try {
+    const res = await neuralModelService.predictSequence(framesSnapshot, {
+      topK: 5,
+      dualCrop: true,
+      waitForInFlight: true,
+    })
+    if (!res || !Array.isArray(res.topK) || res.topK.length === 0) return
+    const top = res.topK[0]
+    const second = res.topK[1]
+    const clearMargin = second ? top.confidence >= 0.20 && top.confidence >= second.confidence * 1.5 : false
+    if (top.confidence >= 0.25 || clearMargin) {
+      store.setLiveNeuralPredictions(res.topK, Math.min(30, framesSnapshot.length))
+      store.confirmNeuralPrediction(top, res.latencyMs)
+      hadHandsForPhrase = true
+      handsLeftAtMs = performance.now()
+    }
+  } finally {
+    tailFlushInFlight = false
+  }
+}
+
 async function initHandTracker() {
   if (store.trackerStatus === 'ready' || store.trackerStatus === 'loading') return
   store.trackerStatus = 'loading'
@@ -487,6 +565,7 @@ async function refreshCameraDevices() {
 
 async function startSensor() {
   stopSensor()
+  lastVideoTime = -1
   store.cameraError = null
   initHandTracker()
 
@@ -568,6 +647,9 @@ function stopSensor() {
   lockedSignId = null
   handsLeftAtMs = 0
   hadHandsForPhrase = false
+  unconfirmedGestureFrames = []
+  tailFlushAttempted = false
+  tailFlushInFlight = false
   store.handsOffProgress = 0
   store.setLiveNeuralPredictions([], 0)
   store.webcamActive = false
@@ -720,6 +802,7 @@ async function handleVideoEnded() {
         const res = await neuralModelService.predictSequence(framesToSend, {
           topK: 5,
           dualCrop: true,
+          waitForInFlight: true,
         })
         if (!videoTestMode.value) return
         if (res && Array.isArray(res.topK) && res.topK.length > 0) {
@@ -828,6 +911,15 @@ function tickSensor() {
     } catch {
       result = null
     }
+    poseFrameCounter += 1
+    if (handTrackerService.poseReady && (poseFrameCounter % 2 === 1 || !cachedPoseLandmarks)) {
+      try {
+        const poseRes = handTrackerService.detectPoseForVideo(video, detectTs)
+        cachedPoseLandmarks = poseRes?.landmarks?.[0] || cachedPoseLandmarks
+      } catch {
+        // ignore transient pose errors
+      }
+    }
     const infMs = performance.now() - t0
     smoothedLatencyMs = smoothedLatencyMs === 0 ? infMs : smoothedLatencyMs * 0.8 + infMs * 0.2
 
@@ -839,14 +931,14 @@ function tickSensor() {
     const hands = result?.landmarks || []
     const useNeural = store.settings.useNeuralBackend && store.neuralStatus === 'connected'
 
-    drawLandmarks(hands, result?.handednesses, video)
+    drawLandmarks(hands, result?.handednesses, video, cachedPoseLandmarks)
 
     if (hands.length > 0) {
-      const frame126 = extract126Frame(hands, result?.handednesses)
-      clipFrames126.push(frame126)
+      const frame147 = extract147Frame(hands, result?.handednesses, cachedPoseLandmarks)
+      clipFrames126.push(frame147)
 
       if (isLongContinuousClip && useNeural) {
-        raw126Buffer.push(frame126)
+        raw126Buffer.push(frame147)
         if (raw126Buffer.length > 30) {
           raw126Buffer.shift()
         }
@@ -889,6 +981,15 @@ function tickSensor() {
     } catch {
       result = null
     }
+    poseFrameCounter += 1
+    if (handTrackerService.poseReady && (poseFrameCounter % 2 === 1 || !cachedPoseLandmarks)) {
+      try {
+        const poseRes = handTrackerService.detectPoseForVideo(video, detectTs)
+        cachedPoseLandmarks = poseRes?.landmarks?.[0] || cachedPoseLandmarks
+      } catch {
+        // ignore transient pose errors
+      }
+    }
     const infMs = performance.now() - t0
     smoothedLatencyMs = smoothedLatencyMs === 0 ? infMs : smoothedLatencyMs * 0.8 + infMs * 0.2
 
@@ -900,27 +1001,32 @@ function tickSensor() {
     const hands = result?.landmarks || []
     const useNeural = store.settings.useNeuralBackend && store.neuralStatus === 'connected'
 
-    drawLandmarks(hands, result?.handednesses, video)
+    drawLandmarks(hands, result?.handednesses, video, cachedPoseLandmarks)
 
     if (hands.length > 0) {
       lastHandSeenMs = now
       handsLeftAtMs = 0
       hadHandsForPhrase = true
+      tailFlushAttempted = false
       if (store.handsOffProgress !== 0) {
         store.handsOffProgress = 0
       }
 
       if (useNeural) {
-        const frame126 = extract126Frame(hands, result?.handednesses)
-        raw126Buffer.push(frame126)
+        const frame147 = extract147Frame(hands, result?.handednesses, cachedPoseLandmarks)
+        raw126Buffer.push(frame147)
         if (raw126Buffer.length > 30) {
           raw126Buffer.shift()
         }
+        unconfirmedGestureFrames.push(frame147)
+        if (unconfirmedGestureFrames.length > 36) {
+          unconfirmedGestureFrames.shift()
+        }
 
-        if (raw126Buffer.length >= 14 && now - lastNeuralCallMs >= 240 && !neuralModelService.inFlight) {
+        if (raw126Buffer.length >= 12 && now - lastNeuralCallMs >= 220 && !neuralModelService.inFlight) {
           lastNeuralCallMs = now
           runNeuralInference(raw126Buffer.slice(), hands.length, currentFps)
-        } else if (now - lastStoreSyncMs > 100 && raw126Buffer.length < 14) {
+        } else if (now - lastStoreSyncMs > 100 && raw126Buffer.length < 12) {
           lastStoreSyncMs = now
           store.setLiveNeuralPredictions(store.liveTopPredictions, raw126Buffer.length)
           store.updateLiveTrackingState({
@@ -1024,8 +1130,25 @@ function tickSensor() {
         }
       }
     } else {
-      // NO HANDS DETECTED IN FRAME -> wait brief motion-blur grace, then finalize full array after 1.4s!
-      if (hadHandsForPhrase && store.pendingSigns.length > 0 && !store.isFinalizingSentence) {
+      // NO HANDS DETECTED IN FRAME:
+      // 1) If user just finished a quick dynamic sign and lowered hands before live streak locked,
+      //    classify that completed gesture immediately instead of discarding the buffer!
+      if (
+        useNeural &&
+        hadHandsForPhrase &&
+        !tailFlushAttempted &&
+        !tailFlushInFlight &&
+        unconfirmedGestureFrames.length >= 8 &&
+        now - lastHandSeenMs >= HANDS_OFF_GRACE_MS
+      ) {
+        tailFlushAttempted = true
+        const tailSnap = unconfirmedGestureFrames.slice(-30)
+        unconfirmedGestureFrames = []
+        flushCompletedGestureOnHandsOff(tailSnap)
+      }
+
+      // 2) Wait brief motion-blur grace, then finalize full array after 1.4s!
+      if (hadHandsForPhrase && store.pendingSigns.length > 0 && !store.isFinalizingSentence && !tailFlushInFlight) {
         if (handsLeftAtMs === 0) {
           handsLeftAtMs = now
         }
@@ -1038,6 +1161,8 @@ function tickSensor() {
           if (elapsed >= HANDS_OFF_FINALIZE_MS) {
             handsLeftAtMs = 0
             hadHandsForPhrase = false
+            unconfirmedGestureFrames = []
+            tailFlushAttempted = false
             voteBuffer = []
             raw126Buffer = []
             neuralStreakLabel = null
@@ -1049,9 +1174,11 @@ function tickSensor() {
             store.finalizeSentence()
           }
         }
-      } else if (now - lastHandSeenMs > 400) {
+      } else if (!tailFlushInFlight && now - lastHandSeenMs > 700) {
         voteBuffer = []
         raw126Buffer = []
+        unconfirmedGestureFrames = []
+        tailFlushAttempted = false
         neuralStreakLabel = null
         neuralStreakCount = 0
         lastConfirmedNeuralLabel = null

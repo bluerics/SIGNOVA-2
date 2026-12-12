@@ -63,14 +63,23 @@ class NeuralModelService {
    * Sends a T x 126 raw hand landmark sequence [left 63, right 63] to the trained
    * Conformer-BiGRU model and returns top-K predictions + latencyMs.
    */
-  async predictSequence(frames126, { topK = 5, dualCrop = true } = {}) {
-    if (this.status !== 'connected' || this.inFlight) return null
-    if (!Array.isArray(frames126) || frames126.length < 10) return null
+  async predictSequence(frames126, { topK = 5, dualCrop = true, waitForInFlight = false } = {}) {
+    if (this.status !== 'connected') return null
+    if (!Array.isArray(frames126) || frames126.length < 4) return null
+
+    if (this.inFlight) {
+      if (!waitForInFlight) return null
+      const waitStart = performance.now()
+      while (this.inFlight && performance.now() - waitStart < 2500) {
+        await new Promise((r) => setTimeout(r, 40))
+      }
+      if (this.inFlight) return null
+    }
 
     this.inFlight = true
     try {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 2500)
+      const timer = setTimeout(() => controller.abort(), 4000)
       const res = await fetch(`${API_BASE}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

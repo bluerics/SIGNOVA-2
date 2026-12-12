@@ -58,10 +58,14 @@ MODEL_PATH = MODELS_DIR / "signova_unified.keras"
 LABELS_PATH = MODELS_DIR / "signova_unified_labels.json"
 REPORT_PATH = MODELS_DIR / "evaluation_report.txt"
 CURVES_PATH = MODELS_DIR / "training_curves.png"
+CUSTOM_CLIPS_PATH = MODELS_DIR / "custom_webcam_clips.npz"
 
 NUM_FRAMES = 30
 RAW_DIM = 126
+RAW_POSE_DIM = 147
 FEAT_DIM = 411
+FEAT_DIM_POSE = 471
+STATIC_ALPHANUM = set("0123456789abcdefghiklmnopqrstuvwxy")  # excludes dynamic j & z
 
 # Human-readable English display names for compact GISLR gloss labels
 GLOSS_DISPLAY_MAP: dict[str, str] = {
@@ -172,17 +176,91 @@ def inter_hand_features(left: np.ndarray, right: np.ndarray) -> np.ndarray:
     return np.concatenate([lp, rp, both, diff, dist], axis=1).astype(np.float32)
 
 
-def enrich_features(seq: np.ndarray) -> np.ndarray:
+def pose_body_features(left: np.ndarray, right: np.ndarray, pose: np.ndarray) -> np.ndarray:
+    """
+    Computes 60 upper-body pose & hand-to-face/chest anchor features from the 7 MediaPipe Pose
+    landmarks [0=nose, 2=L_eye, 5=R_eye, 11=L_shoulder, 12=R_shoulder, 13=L_elbow, 14=R_elbow].
+    Returns zeros cleanly if pose is absent (e.g. static A-Z/0-9 close-up photos).
+    """
+    T = len(left)
+    pose_pts = pose.reshape(T, 7, 3)
+    pose_present = np.any(pose_pts != 0, axis=(1, 2)).astype(np.float32)[:, None]  # (T, 1)
+
+    l_sh = pose_pts[:, 3:4, :]
+    r_sh = pose_pts[:, 4:5, :]
+    has_sh = (np.any(l_sh != 0, axis=-1, keepdims=True) & np.any(r_sh != 0, axis=-1, keepdims=True)).astype(np.float32)
+    mid_sh = np.where(has_sh > 0.5, 0.5 * (l_sh + r_sh), pose_pts[:, 0:1, :])
+    raw_sw = np.linalg.norm(l_sh - r_sh, axis=-1, keepdims=True)
+    sh_width = np.maximum(np.where(has_sh > 0.5, raw_sw, 0.28), 0.08).astype(np.float32)
+
+    pose_rel = (((pose_pts - mid_sh) / sh_width) * pose_present[:, :, None]).reshape(T, 21)
+
+    nose = pose_pts[:, 0, :]
+    l_eye = pose_pts[:, 1, :]
+    r_eye = pose_pts[:, 2, :]
+    chest = mid_sh[:, 0, :]
+    sw = sh_width[:, 0, :]  # (T, 1)
+
+    hand_blocks = []
+    for is_left, h in ((True, left), (False, right)):
+        h_pts = h.reshape(T, 21, 3)
+        h_pres = np.any(h_pts != 0, axis=(1, 2)).astype(np.float32)[:, None]
+        both = h_pres * pose_present
+        wrist = h_pts[:, 0, :]
+        tip8 = h_pts[:, 8, :]
+        elbow = pose_pts[:, 5 if is_left else 6, :]
+
+        w_nose = (wrist - nose) / sw
+        w_nose_d = np.linalg.norm(w_nose, axis=-1, keepdims=True)
+        t_nose = (tip8 - nose) / sw
+        t_nose_d = np.linalg.norm(t_nose, axis=-1, keepdims=True)
+        w_chest = (wrist - chest) / sw
+        w_chest_d = np.linalg.norm(w_chest, axis=-1, keepdims=True)
+        w_leye = (wrist - l_eye) / sw
+        w_reye = (wrist - r_eye) / sw
+        w_elb_d = np.linalg.norm((wrist - elbow) / sw, axis=-1, keepdims=True)
+
+        blk = np.concatenate(
+            [w_nose, w_nose_d, t_nose, t_nose_d, w_chest, w_chest_d, w_leye, w_reye, w_elb_d],
+            axis=1,
+        )
+        hand_blocks.append((blk * both).astype(np.float32))  # (T, 19)
+
+    return np.concatenate([pose_present, pose_rel] + hand_blocks, axis=1).astype(np.float32)  # (T, 60)
+
+
+def enrich_features(seq: np.ndarray, include_pose: bool = False) -> np.ndarray:
     seq = resample_sequence(seq, NUM_FRAMES)
     left = interpolate_hand(seq[:, :63])
-    right = interpolate_hand(seq[:, 63:])
+    right = interpolate_hand(seq[:, 63:126])
     raw = np.concatenate([left, right], axis=1)
     rel = np.concatenate([hand_to_relative(left), hand_to_relative(right)], axis=1)
     vel = np.concatenate([compute_velocity(left), compute_velocity(right)], axis=1)
     dist_l = hand_shape_distances(left)
     dist_r = hand_shape_distances(right)
     inter = inter_hand_features(left, right)
-    return np.concatenate([raw, rel, vel, dist_l, dist_r, inter], axis=1).astype(np.float32)
+    base_411 = np.concatenate([raw, rel, vel, dist_l, dist_r, inter], axis=1).astype(np.float32)
+    if not include_pose:
+        return base_411
+    if seq.shape[1] >= RAW_POSE_DIM:
+        pose = interpolate_hand(seq[:, 126:RAW_POSE_DIM])
+    else:
+        pose = np.zeros((NUM_FRAMES, 21), dtype=np.float32)
+    pose_60 = pose_body_features(left, right, pose)
+    return np.concatenate([base_411, pose_60], axis=1).astype(np.float32)
+
+
+def compute_mean_wrist_speed(arr: np.ndarray) -> float:
+    """Measures mean frame-to-frame wrist movement to separate active dynamic signs from static holds."""
+    speeds = []
+    for start in (0, 63):
+        w = arr[:, start:start + 3]
+        valid = np.any(arr[:, start:start + 63] != 0, axis=1)
+        both = valid[1:] & valid[:-1]
+        if np.any(both):
+            step_d = np.linalg.norm(w[1:][both] - w[:-1][both], axis=-1)
+            speeds.extend(step_d.tolist())
+    return float(np.mean(speeds)) if speeds else 0.0
 
 
 # ==============================================================================
@@ -223,6 +301,8 @@ class SignovaEngine:
         self.load_error: str | None = None
         self.load_time_ms: int = 0
         self.device: str = "CPU"
+        self.expected_feat_dim: int = FEAT_DIM
+        self.use_pose_features: bool = False
         self.tts_cache: OrderedDict[str, bytes] = OrderedDict()
 
     def load(self) -> None:
@@ -247,18 +327,22 @@ class SignovaEngine:
                 raise FileNotFoundError(f"Missing model file: {MODEL_PATH}")
 
             self.model = keras.models.load_model(str(MODEL_PATH), compile=False)
+            in_dim = int(self.model.input_shape[-1])
+            self.expected_feat_dim = in_dim
+            self.use_pose_features = in_dim == FEAT_DIM_POSE
 
-            @tf.function(input_signature=[tf.TensorSpec(shape=[None, NUM_FRAMES, FEAT_DIM], dtype=tf.float32)])
+            @tf.function(input_signature=[tf.TensorSpec(shape=[None, NUM_FRAMES, in_dim], dtype=tf.float32)])
             def _infer(x):
                 return self.model(x, training=False)
 
             # Warmup compiled graph so live webcam requests respond fast
-            _infer(tf.zeros((1, NUM_FRAMES, FEAT_DIM), dtype=tf.float32))
+            _infer(tf.zeros((1, NUM_FRAMES, in_dim), dtype=tf.float32))
             self.predict_fn = _infer
             self.load_error = None
             self.load_time_ms = int((time.perf_counter() - t0) * 1000)
             print(
-                f"[SIGNOVA] Loaded {self.model.name} ({len(self.id_to_label)} classes) "
+                f"[SIGNOVA] Loaded {self.model.name} ({len(self.id_to_label)} classes, "
+                f"feat_dim={in_dim}, pose={self.use_pose_features}) "
                 f"on {self.device} in {self.load_time_ms} ms"
             )
         except Exception as exc:
@@ -271,23 +355,36 @@ class SignovaEngine:
 
         t0 = time.perf_counter()
         arr = np.asarray(frames, dtype=np.float32)
-        if arr.ndim != 2 or arr.shape[1] != RAW_DIM or arr.shape[0] < 4:
-            raise ValueError(f"Expected frames shape (T>=4, {RAW_DIM}), got {arr.shape}")
+        if arr.ndim != 2 or arr.shape[1] not in (RAW_DIM, RAW_POSE_DIM) or arr.shape[0] < 4:
+            raise ValueError(
+                f"Expected frames shape (T>=4, {RAW_DIM} or {RAW_POSE_DIM}), got {arr.shape}"
+            )
 
         # Replace any non-finite values safely
         arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
-        if not np.any(arr != 0):
-            raise ValueError("All landmark frames are empty (zeros).")
+        if not np.any(arr[:, :RAW_DIM] != 0):
+            raise ValueError("All hand landmark frames are empty (zeros).")
 
-        crops = [enrich_features(arr)]
+        crops = [enrich_features(arr, include_pose=self.use_pose_features)]
         if dual_crop and len(arr) >= 18:
             trim = max(1, int(len(arr) * 0.10))
             if len(arr) - 2 * trim >= 8:
-                crops.append(enrich_features(arr[trim:-trim]))
+                crops.append(enrich_features(arr[trim:-trim], include_pose=self.use_pose_features))
 
         batch = tf.convert_to_tensor(np.stack(crops, axis=0), dtype=tf.float32)
         probs_batch = self.predict_fn(batch).numpy()
-        probs = probs_batch.mean(axis=0)
+        probs = probs_batch.mean(axis=0).astype(np.float64)
+
+        # Live motion-energy gate: when hand is actively moving fast (signing a dynamic word),
+        # gently suppress static photo characters (0-9, a-i, k-y) so B/C/L/8 don't hijack words!
+        wrist_speed = compute_mean_wrist_speed(arr)
+        if wrist_speed > 0.022:
+            for idx, lbl in self.id_to_label.items():
+                if lbl in STATIC_ALPHANUM:
+                    probs[idx] *= 0.45
+            total_p = float(np.sum(probs))
+            if total_p > 1e-8:
+                probs /= total_p
 
         k = max(1, min(top_k, len(self.id_to_label)))
         top_indices = np.argsort(probs)[::-1][:k]
@@ -344,9 +441,14 @@ app.add_middleware(
 
 
 class PredictRequest(BaseModel):
-    frames: list[list[float]] = Field(..., description="Sequence of T x 126 hand landmarks [left 63, right 63]")
+    frames: list[list[float]] = Field(..., description="Sequence of T x 126 (hands) or T x 147 (hands+pose) landmarks")
     top_k: int = Field(default=5, ge=1, le=10)
     dual_crop: bool = Field(default=True)
+
+
+class RecordClipRequest(BaseModel):
+    label: str = Field(..., min_length=1, max_length=40, description="Target ASL gloss label (e.g. eat, school, iloveyou)")
+    frames: list[list[float]] = Field(..., description="Sequence of T x 147 (or 126) landmarks")
 
 
 class TtsRequest(BaseModel):
@@ -369,7 +471,8 @@ def get_health() -> dict[str, Any]:
         "modelFile": MODEL_PATH.name,
         "numClasses": len(engine.id_to_label),
         "numFrames": NUM_FRAMES,
-        "featDim": FEAT_DIM,
+        "featDim": engine.expected_feat_dim,
+        "poseEnabled": engine.use_pose_features,
         "device": engine.device,
         "loadTimeMs": engine.load_time_ms,
         "valTop1Acc": engine.report_meta.get("top1_acc"),
@@ -460,6 +563,82 @@ def get_training_curves():
     if not CURVES_PATH.exists():
         raise HTTPException(status_code=404, detail="training_curves.png not found")
     return FileResponse(str(CURVES_PATH), media_type="image/png")
+
+
+# ==============================================================================
+# OPTION 2: CUSTOM WEBCAM CLIP RECORDER (FOR LOW-DATA EVERYDAY SIGNS)
+# ==============================================================================
+def _load_custom_clips() -> tuple[np.ndarray, list[str]]:
+    if not CUSTOM_CLIPS_PATH.exists():
+        return np.zeros((0, NUM_FRAMES, RAW_POSE_DIM), dtype=np.float16), []
+    with np.load(str(CUSTOM_CLIPS_PATH), allow_pickle=True) as z:
+        X = np.array(z["X"], dtype=np.float16, copy=True)
+        y = [str(v).strip().lower() for v in z["y"]]
+    if X.ndim == 3 and X.shape[2] == RAW_DIM:
+        pad = np.zeros((X.shape[0], X.shape[1], RAW_POSE_DIM - RAW_DIM), dtype=np.float16)
+        X = np.concatenate([X, pad], axis=2)
+    return X, y
+
+
+def _save_custom_clips(X: np.ndarray, y: list[str]) -> None:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(str(CUSTOM_CLIPS_PATH), X=X.astype(np.float16), y=np.array(y))
+
+
+@app.get("/api/custom-clips")
+def get_custom_clips() -> dict[str, Any]:
+    _, y = _load_custom_clips()
+    counts: dict[str, int] = {}
+    for lbl in y:
+        counts[lbl] = counts.get(lbl, 0) + 1
+    return {
+        "totalClips": len(y),
+        "file": str(CUSTOM_CLIPS_PATH.name),
+        "exists": CUSTOM_CLIPS_PATH.exists(),
+        "countsByLabel": dict(sorted(counts.items())),
+    }
+
+
+@app.post("/api/record-clip")
+def post_record_clip(req: RecordClipRequest) -> dict[str, Any]:
+    clean_lbl = req.label.strip().lower().replace(" ", "")
+    arr = np.asarray(req.frames, dtype=np.float32)
+    if arr.ndim != 2 or arr.shape[1] not in (RAW_DIM, RAW_POSE_DIM) or arr.shape[0] < 6:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Expected >= 6 frames of width {RAW_DIM} or {RAW_POSE_DIM}, got {arr.shape}",
+        )
+    arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+    if not np.any(arr[:, :RAW_DIM] != 0):
+        raise HTTPException(status_code=400, detail="No hand landmarks detected in recorded clip.")
+    if arr.shape[1] == RAW_DIM:
+        arr = np.concatenate([arr, np.zeros((arr.shape[0], RAW_POSE_DIM - RAW_DIM), dtype=np.float32)], axis=1)
+    seq30 = resample_sequence(arr, NUM_FRAMES).astype(np.float16)
+
+    X_prev, y_prev = _load_custom_clips()
+    X_new = np.concatenate([X_prev, seq30[None, :, :]], axis=0) if len(X_prev) > 0 else seq30[None, :, :]
+    y_new = y_prev + [clean_lbl]
+    _save_custom_clips(X_new, y_new)
+    lbl_count = sum(1 for v in y_new if v == clean_lbl)
+    return {
+        "saved": True,
+        "label": clean_lbl,
+        "labelClips": lbl_count,
+        "totalClips": len(y_new),
+        "file": str(CUSTOM_CLIPS_PATH.name),
+    }
+
+
+@app.delete("/api/custom-clips/{label}")
+def delete_custom_clips_for_label(label: str) -> dict[str, Any]:
+    clean_lbl = label.strip().lower().replace(" ", "")
+    X_prev, y_prev = _load_custom_clips()
+    keep = [i for i, v in enumerate(y_prev) if v != clean_lbl]
+    removed = len(y_prev) - len(keep)
+    X_new = X_prev[keep] if keep else np.zeros((0, NUM_FRAMES, RAW_POSE_DIM), dtype=np.float16)
+    y_new = [y_prev[i] for i in keep]
+    _save_custom_clips(X_new, y_new)
+    return {"removed": removed, "label": clean_lbl, "totalClips": len(y_new)}
 
 
 if __name__ == "__main__":
