@@ -55,6 +55,7 @@ except ImportError:
     edge_tts = None
 
 MODEL_PATH = MODELS_DIR / "signova_unified.keras"
+CONFORMER_MODEL_PATH = MODELS_DIR / "signova_conformer.keras"
 LABELS_PATH = MODELS_DIR / "signova_unified_labels.json"
 REPORT_PATH = MODELS_DIR / "evaluation_report.txt"
 CURVES_PATH = MODELS_DIR / "training_curves.png"
@@ -65,6 +66,7 @@ RAW_DIM = 126
 RAW_POSE_DIM = 147
 FEAT_DIM = 411
 FEAT_DIM_POSE = 471
+FEAT_DIM_V11 = 531
 STATIC_ALPHANUM = set("0123456789abcdefghiklmnopqrstuvwxy")  # excludes dynamic j & z
 
 # Human-readable English display names for compact GISLR gloss labels
@@ -229,7 +231,110 @@ def pose_body_features(left: np.ndarray, right: np.ndarray, pose: np.ndarray) ->
     return np.concatenate([pose_present, pose_rel] + hand_blocks, axis=1).astype(np.float32)  # (T, 60)
 
 
-def enrich_features(seq: np.ndarray, include_pose: bool = False) -> np.ndarray:
+def _unit_vec(v: np.ndarray) -> np.ndarray:
+    return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-6)
+
+
+def v11_motion_orient_features(left: np.ndarray, right: np.ndarray, pose: np.ndarray) -> np.ndarray:
+    """
+    Computes 60 v11 fine-grained motion, 3D palm orientation, finger curl, and facial/chest zone features
+    (30 per hand) to separate visually close pairs like please/minemy, bad/thankyou, man/hello, can/yes.
+    BIT-FOR-BIT IDENTICAL to Colab Cell 22 (#version 11)!
+    """
+    T = len(left)
+    pose_pts = pose.reshape(T, 7, 3)
+    pose_present = np.any(pose_pts != 0, axis=(1, 2)).astype(np.float32)[:, None]
+
+    l_sh = pose_pts[:, 3:4, :]
+    r_sh = pose_pts[:, 4:5, :]
+    has_sh = (np.any(l_sh != 0, axis=-1, keepdims=True) & np.any(r_sh != 0, axis=-1, keepdims=True)).astype(np.float32)
+    mid_sh = np.where(has_sh > 0.5, 0.5 * (l_sh + r_sh), pose_pts[:, 0:1, :])
+    raw_sw = np.linalg.norm(l_sh - r_sh, axis=-1, keepdims=True)
+    sh_width = np.maximum(np.where(has_sh > 0.5, raw_sw, 0.28), 0.08).astype(np.float32)
+
+    nose = pose_pts[:, 0, :]
+    eye_mid = 0.5 * (pose_pts[:, 1, :] + pose_pts[:, 2, :])
+    chest = mid_sh[:, 0, :]
+    sw = sh_width[:, 0, :]  # (T, 1)
+
+    finger_triplets = [(2, 3, 4), (5, 6, 8), (9, 10, 12), (13, 14, 16), (17, 18, 20)]
+    hand_blocks = []
+
+    for h in (left, right):
+        pts = h.reshape(T, 21, 3)
+        pres_1d = np.any(pts != 0, axis=(1, 2))
+        pres = pres_1d.astype(np.float32)[:, None]
+        both_pose = pres * pose_present
+
+        wrist = pts[:, 0, :]
+        tip8 = pts[:, 8, :]
+        tip12 = pts[:, 12, :]
+        palm_scale = np.linalg.norm(pts[:, 9, :] - wrist, axis=-1, keepdims=True) + 1e-6
+
+        # 1. 3D Palm Orientation Basis (9 dims): wrist->indexMCP, wrist->pinkyMCP, palm normal
+        v_idx = _unit_vec(pts[:, 5, :] - wrist) * pres
+        v_pnk = _unit_vec(pts[:, 17, :] - wrist) * pres
+        palm_norm = _unit_vec(np.cross(v_idx, v_pnk)) * pres
+
+        # 2. Palm Orientation Velocity (3 dims): catches palm flips (bad vs thankyou, finish, where)
+        palm_vel = np.zeros_like(palm_norm)
+        both_t = pres_1d[1:] & pres_1d[:-1]
+        palm_vel[1:][both_t] = palm_norm[1:][both_t] - palm_norm[:-1][both_t]
+
+        # 3. 5 Finger Curl / Extension Cosines (5 dims): separates fists (can/yes) vs flat palms (please/minemy)
+        curls = []
+        for a, b, c in finger_triplets:
+            u1 = _unit_vec(pts[:, a, :] - pts[:, b, :])
+            u2 = _unit_vec(pts[:, c, :] - pts[:, b, :])
+            cos_ang = np.sum(u1 * u2, axis=-1, keepdims=True)
+            curls.append(cos_ang * pres)
+        curl_5 = np.concatenate(curls, axis=1)
+
+        # 4. Wrist & Index-Tip 2nd-Order Acceleration (6 dims): separates circular rub vs tap vs nod
+        v_w = np.zeros_like(wrist)
+        v_t8 = np.zeros_like(tip8)
+        v_w[1:][both_t] = wrist[1:][both_t] - wrist[:-1][both_t]
+        v_t8[1:][both_t] = tip8[1:][both_t] - tip8[:-1][both_t]
+        a_w = np.zeros_like(wrist)
+        a_t8 = np.zeros_like(tip8)
+        tri_t = pres_1d[2:] & pres_1d[1:-1] & pres_1d[:-2]
+        a_w[2:][tri_t] = v_w[2:][tri_t] - v_w[1:-1][tri_t]
+        a_t8[2:][tri_t] = v_t8[2:][tri_t] - v_t8[1:-1][tri_t]
+
+        # 5. Wrist Speed, Acceleration Magnitude, & Turn-Direction Cosine (3 dims)
+        spd_w = np.linalg.norm(v_w, axis=-1, keepdims=True) * pres
+        acc_w_mag = np.linalg.norm(a_w, axis=-1, keepdims=True) * pres
+        turn_cos = np.zeros((T, 1), dtype=np.float32)
+        if np.any(tri_t):
+            v_cur = v_w[2:][tri_t]
+            v_prv = v_w[1:-1][tri_t]
+            denom = (np.linalg.norm(v_cur, axis=-1, keepdims=True) * np.linalg.norm(v_prv, axis=-1, keepdims=True)) + 1e-6
+            turn_cos[2:][tri_t] = np.sum(v_cur * v_prv, axis=-1, keepdims=True) / denom
+
+        # 6. Forehead / Chin / Chest-Approach Velocity / Vertical Hand Tilt (4 dims)
+        forehead_y = ((wrist[:, 1:2] - eye_mid[:, 1:2]) / sw) * both_pose
+        chin_y = ((wrist[:, 1:2] - (nose[:, 1:2] + 0.30 * sw)) / sw) * both_pose
+        chest_dist = np.linalg.norm((wrist - chest) / sw, axis=-1, keepdims=True) * both_pose
+        chest_dvel = np.zeros((T, 1), dtype=np.float32)
+        both_pose_1d = both_pose[:, 0] > 0.5
+        bp_t = both_pose_1d[1:] & both_pose_1d[:-1]
+        chest_dvel[1:][bp_t] = chest_dist[1:][bp_t] - chest_dist[:-1][bp_t]
+        hand_tilt_y = ((tip12[:, 1:2] - wrist[:, 1:2]) / palm_scale) * pres
+
+        blk = np.concatenate(
+            [
+                v_idx, v_pnk, palm_norm, palm_vel, curl_5,
+                a_w, a_t8, spd_w, acc_w_mag, turn_cos,
+                forehead_y, chin_y, chest_dvel, hand_tilt_y,
+            ],
+            axis=1,
+        ).astype(np.float32)  # (T, 30)
+        hand_blocks.append(blk)
+
+    return np.concatenate(hand_blocks, axis=1).astype(np.float32)  # (T, 60)
+
+
+def enrich_features(seq: np.ndarray, include_pose: bool = False, include_v11: bool = False) -> np.ndarray:
     seq = resample_sequence(seq, NUM_FRAMES)
     left = interpolate_hand(seq[:, :63])
     right = interpolate_hand(seq[:, 63:126])
@@ -240,14 +345,17 @@ def enrich_features(seq: np.ndarray, include_pose: bool = False) -> np.ndarray:
     dist_r = hand_shape_distances(right)
     inter = inter_hand_features(left, right)
     base_411 = np.concatenate([raw, rel, vel, dist_l, dist_r, inter], axis=1).astype(np.float32)
-    if not include_pose:
+    if not include_pose and not include_v11:
         return base_411
     if seq.shape[1] >= RAW_POSE_DIM:
         pose = interpolate_hand(seq[:, 126:RAW_POSE_DIM])
     else:
         pose = np.zeros((NUM_FRAMES, 21), dtype=np.float32)
     pose_60 = pose_body_features(left, right, pose)
-    return np.concatenate([base_411, pose_60], axis=1).astype(np.float32)
+    if not include_v11:
+        return np.concatenate([base_411, pose_60], axis=1).astype(np.float32)
+    v11_60 = v11_motion_orient_features(left, right, pose)
+    return np.concatenate([base_411, pose_60, v11_60], axis=1).astype(np.float32)
 
 
 def compute_mean_wrist_speed(arr: np.ndarray) -> float:
@@ -295,6 +403,8 @@ class SignovaEngine:
     def __init__(self) -> None:
         self.model: keras.Model | None = None
         self.predict_fn = None
+        self.conformer_model: keras.Model | None = None
+        self.conformer_predict_fn = None
         self.id_to_label: dict[int, str] = {}
         self.report_meta: dict[str, Any] = {}
         self.f1_by_label: dict[str, float] = {}
@@ -303,6 +413,7 @@ class SignovaEngine:
         self.device: str = "CPU"
         self.expected_feat_dim: int = FEAT_DIM
         self.use_pose_features: bool = False
+        self.use_v11_features: bool = False
         self.tts_cache: OrderedDict[str, bytes] = OrderedDict()
 
     def load(self) -> None:
@@ -329,7 +440,8 @@ class SignovaEngine:
             self.model = keras.models.load_model(str(MODEL_PATH), compile=False)
             in_dim = int(self.model.input_shape[-1])
             self.expected_feat_dim = in_dim
-            self.use_pose_features = in_dim == FEAT_DIM_POSE
+            self.use_pose_features = in_dim in (FEAT_DIM_POSE, FEAT_DIM_V11)
+            self.use_v11_features = in_dim == FEAT_DIM_V11
 
             @tf.function(input_signature=[tf.TensorSpec(shape=[None, NUM_FRAMES, in_dim], dtype=tf.float32)])
             def _infer(x):
@@ -338,11 +450,36 @@ class SignovaEngine:
             # Warmup compiled graph so live webcam requests respond fast
             _infer(tf.zeros((1, NUM_FRAMES, in_dim), dtype=tf.float32))
             self.predict_fn = _infer
+
+            # Optional Model B (v11 Conformer) for 2-Model Ensemble inference
+            self.conformer_model = None
+            self.conformer_predict_fn = None
+            if CONFORMER_MODEL_PATH.exists():
+                try:
+                    m_conf = keras.models.load_model(str(CONFORMER_MODEL_PATH), compile=False)
+                    if int(m_conf.input_shape[-1]) == in_dim and int(m_conf.output_shape[-1]) == len(self.id_to_label):
+                        self.conformer_model = m_conf
+
+                        @tf.function(input_signature=[tf.TensorSpec(shape=[None, NUM_FRAMES, in_dim], dtype=tf.float32)])
+                        def _infer_conf(x):
+                            return self.conformer_model(x, training=False)
+
+                        _infer_conf(tf.zeros((1, NUM_FRAMES, in_dim), dtype=tf.float32))
+                        self.conformer_predict_fn = _infer_conf
+                    else:
+                        print(
+                            f"[SIGNOVA] Skipping ensemble {CONFORMER_MODEL_PATH.name}: "
+                            f"shape mismatch {m_conf.input_shape} / {m_conf.output_shape}"
+                        )
+                except Exception as exc_c:
+                    print(f"[SIGNOVA] Optional Conformer ensemble not loaded: {exc_c}")
+
             self.load_error = None
             self.load_time_ms = int((time.perf_counter() - t0) * 1000)
+            ens_tag = f" + Ensemble({self.conformer_model.name})" if self.conformer_model is not None else ""
             print(
-                f"[SIGNOVA] Loaded {self.model.name} ({len(self.id_to_label)} classes, "
-                f"feat_dim={in_dim}, pose={self.use_pose_features}) "
+                f"[SIGNOVA] Loaded {self.model.name}{ens_tag} ({len(self.id_to_label)} classes, "
+                f"feat_dim={in_dim}, pose={self.use_pose_features}, v11={self.use_v11_features}) "
                 f"on {self.device} in {self.load_time_ms} ms"
             )
         except Exception as exc:
@@ -365,14 +502,21 @@ class SignovaEngine:
         if not np.any(arr[:, :RAW_DIM] != 0):
             raise ValueError("All hand landmark frames are empty (zeros).")
 
-        crops = [enrich_features(arr, include_pose=self.use_pose_features)]
+        crops = [enrich_features(arr, include_pose=self.use_pose_features, include_v11=self.use_v11_features)]
         if dual_crop and len(arr) >= 18:
             trim = max(1, int(len(arr) * 0.10))
             if len(arr) - 2 * trim >= 8:
-                crops.append(enrich_features(arr[trim:-trim], include_pose=self.use_pose_features))
+                crops.append(
+                    enrich_features(
+                        arr[trim:-trim], include_pose=self.use_pose_features, include_v11=self.use_v11_features
+                    )
+                )
 
         batch = tf.convert_to_tensor(np.stack(crops, axis=0), dtype=tf.float32)
         probs_batch = self.predict_fn(batch).numpy()
+        if self.conformer_predict_fn is not None:
+            probs_conf = self.conformer_predict_fn(batch).numpy()
+            probs_batch = 0.50 * probs_batch + 0.50 * probs_conf
         probs = probs_batch.mean(axis=0).astype(np.float64)
 
         # Live motion-energy gate: when hand is actively moving fast (signing a dynamic word),
@@ -473,6 +617,9 @@ def get_health() -> dict[str, Any]:
         "numFrames": NUM_FRAMES,
         "featDim": engine.expected_feat_dim,
         "poseEnabled": engine.use_pose_features,
+        "v11FeaturesEnabled": engine.use_v11_features,
+        "ensembleEnabled": engine.conformer_predict_fn is not None,
+        "ensembleModelName": engine.conformer_model.name if engine.conformer_model is not None else None,
         "device": engine.device,
         "loadTimeMs": engine.load_time_ms,
         "valTop1Acc": engine.report_meta.get("top1_acc"),

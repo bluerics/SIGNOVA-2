@@ -13,7 +13,7 @@
  *      text and spoken aloud in Ilocano.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Camera, CameraOff, Pause, Play, Hand, Scan, Upload, RotateCcw, Film } from 'lucide-vue-next'
+import { Camera, CameraOff, Pause, Play, Hand, Scan } from 'lucide-vue-next'
 import { classifyHandLandmarks } from '../services/aslClassifier'
 import { handTrackerService } from '../services/handTrackerService'
 import { neuralModelService } from '../services/neuralModelService'
@@ -22,18 +22,9 @@ import { useSignovaStore } from '../stores/signovaStore'
 const store = useSignovaStore()
 const videoEl = ref(null)
 const canvasEl = ref(null)
-const fileInputEl = ref(null)
 const videoDevices = ref([])
 const selectedDeviceId = ref('')
 const showTrackerBox = ref(true)
-
-// Uploaded ASL Test Video state (supports 1 clip, long continuous video, or multi-clip sentence queue)
-const videoTestMode = ref(false)
-const videoQueue = ref([]) // [{ name, url }]
-const videoQueueIndex = ref(0)
-const videoPlaying = ref(false)
-const videoAnalyzing = ref(false)
-const videoStatusText = ref('')
 
 // Per-hand smoothed bounding boxes, last landmarks, velocity & 18-frame palm trajectory trails
 const TRACKER_HOLD_MS = 320 // Keep tracker locked briefly through fast motion-blur frames
@@ -83,16 +74,10 @@ let tailFlushInFlight = false
 let frameTimestamps = []
 let smoothedLatencyMs = 0
 let lastStoreSyncMs = 0
-let clipFrames126 = []
-let clipLockedAnySign = false
-let isLongContinuousClip = false
-let videoNextTimer = null
 
 const neuralActive = computed(
   () => store.settings.useNeuralBackend && store.neuralStatus === 'connected'
 )
-
-const activeVideoName = computed(() => videoQueue.value[videoQueueIndex.value]?.name || '')
 
 function clearOverlay() {
   for (const side of ['Left', 'Right']) {
@@ -176,16 +161,12 @@ function renderSingleHand(ctx, side, st, w, h, alpha = 1) {
     ctx.fillStyle = '#ffffff'
     ctx.fill()
 
-    // Forward-readable tracker label pill (cancels CSS -scale-x-100 only in mirrored webcam mode)
+    // Forward-readable tracker label pill (cancels CSS -scale-x-100 in mirrored webcam mode)
     const labelText = `${side.toUpperCase()} HAND · ${Math.round(st.score * 100)}%`
     ctx.save()
     const labelY = by > 28 ? by - 6 : by + 22
-    if (videoTestMode.value) {
-      ctx.translate(st.box.minX, labelY)
-    } else {
-      ctx.translate(st.box.maxX, labelY)
-      ctx.scale(-1, 1)
-    }
+    ctx.translate(st.box.maxX, labelY)
+    ctx.scale(-1, 1)
     ctx.font = '700 11px Inter, Segoe UI, system-ui, sans-serif'
     const textW = ctx.measureText(labelText).width
     const pillW = textW + 14
@@ -435,7 +416,7 @@ async function runNeuralInference(framesSnapshot, handsCount, currentFps) {
     dualCrop: true,
   })
   if (!res || !Array.isArray(res.topK) || res.topK.length === 0) return
-  if (!videoTestMode.value && (!store.isDetectionActive || !store.sensorEnabled)) return
+  if (!store.isDetectionActive || !store.sensorEnabled) return
 
   const now = performance.now()
   const top = res.topK[0]
@@ -467,7 +448,6 @@ async function runNeuralInference(framesSnapshot, handsCount, currentFps) {
       neuralStreakCount = 0
       hadHandsForPhrase = true
       unconfirmedGestureFrames = []
-      if (videoTestMode.value) clipLockedAnySign = true
       // Keep only the last 6 transition frames so the next continuous sign captures fast without blending!
       raw126Buffer = raw126Buffer.slice(-6)
       store.confirmNeuralPrediction(top, res.latencyMs)
@@ -656,233 +636,7 @@ function stopSensor() {
 }
 
 function toggleWebcam() {
-  if (videoTestMode.value) {
-    exitVideoTestMode(true)
-    return
-  }
   store.sensorEnabled = !store.sensorEnabled
-}
-
-function triggerVideoUpload() {
-  fileInputEl.value?.click()
-}
-
-function revokeVideoQueue() {
-  for (const item of videoQueue.value) {
-    try {
-      URL.revokeObjectURL(item.url)
-    } catch {
-      // ignore
-    }
-  }
-  videoQueue.value = []
-  videoQueueIndex.value = 0
-}
-
-function stopLiveStreamOnly() {
-  if (mediaStream) {
-    mediaStream.getTracks().forEach((t) => t.stop())
-    mediaStream = null
-  }
-  if (videoEl.value) {
-    videoEl.value.srcObject = null
-  }
-  store.webcamActive = false
-}
-
-async function playVideoAtIndex(index) {
-  if (videoNextTimer) {
-    clearTimeout(videoNextTimer)
-    videoNextTimer = null
-  }
-  const item = videoQueue.value[index]
-  const video = videoEl.value
-  if (!item || !video) return
-
-  videoQueueIndex.value = index
-  videoAnalyzing.value = false
-  videoStatusText.value = `Loading ${item.name}…`
-  clearOverlay()
-  clipFrames126 = []
-  clipLockedAnySign = false
-  isLongContinuousClip = false
-  raw126Buffer = []
-  voteBuffer = []
-  neuralStreakLabel = null
-  neuralStreakCount = 0
-  lastConfirmedNeuralLabel = null
-  lastVideoTime = -1
-  store.setLiveNeuralPredictions([], 0)
-
-  video.srcObject = null
-  video.src = item.url
-  video.loop = false
-  video.muted = true
-  video.playsInline = true
-
-  await new Promise((resolve) => {
-    const onReady = () => {
-      video.removeEventListener('loadedmetadata', onReady)
-      video.removeEventListener('error', onReady)
-      resolve()
-    }
-    video.addEventListener('loadedmetadata', onReady, { once: true })
-    video.addEventListener('error', onReady, { once: true })
-    video.load()
-  })
-
-  if (!videoTestMode.value) return
-
-  const dur = Number.isFinite(video.duration) ? video.duration : 0
-  isLongContinuousClip = dur > 4.5
-  video.playbackRate = dur > 0 && dur < 1.25 ? 0.75 : 1.0
-  video.currentTime = 0
-  videoStatusText.value = isLongContinuousClip
-    ? `Playing continuous clip (${dur.toFixed(1)}s)…`
-    : `Tracking ASL clip (${dur > 0 ? dur.toFixed(1) + 's' : 'video'})…`
-
-  try {
-    await video.play()
-    videoPlaying.value = true
-  } catch (err) {
-    videoPlaying.value = false
-    videoStatusText.value = `Could not play video: ${err?.message || 'unsupported format'}`
-  }
-}
-
-async function handleVideoFilesSelected(event) {
-  const files = Array.from(event.target?.files || [])
-  if (event.target) event.target.value = ''
-  if (files.length === 0) return
-
-  if (videoNextTimer) {
-    clearTimeout(videoNextTimer)
-    videoNextTimer = null
-  }
-
-  stopLiveStreamOnly()
-  revokeVideoQueue()
-  store.cameraError = null
-  store.isDetectionActive = true
-  videoTestMode.value = true
-  videoPlaying.value = false
-  videoStatusText.value = 'Initializing MediaPipe Hand AI…'
-
-  await initHandTracker()
-  if (!videoTestMode.value) return
-
-  if (store.trackerStatus !== 'ready') {
-    videoStatusText.value = store.trackerError || 'MediaPipe Hand AI failed to load.'
-    return
-  }
-
-  videoQueue.value = files.map((file) => ({
-    name: file.name,
-    url: URL.createObjectURL(file),
-  }))
-
-  await playVideoAtIndex(0)
-}
-
-async function handleVideoEnded() {
-  if (!videoTestMode.value) return
-  videoPlaying.value = false
-
-  const useNeural = store.settings.useNeuralBackend && store.neuralStatus === 'connected'
-  const shouldClassifyWholeClip =
-    !isLongContinuousClip || !clipLockedAnySign || raw126Buffer.length >= 12
-
-  if (shouldClassifyWholeClip) {
-    const framesToSend = !isLongContinuousClip || !clipLockedAnySign ? clipFrames126 : raw126Buffer
-
-    if (framesToSend.length >= 4 && useNeural) {
-      videoAnalyzing.value = true
-      videoStatusText.value = `Classifying ${framesToSend.length} hand frames…`
-      try {
-        const res = await neuralModelService.predictSequence(framesToSend, {
-          topK: 5,
-          dualCrop: true,
-          waitForInFlight: true,
-        })
-        if (!videoTestMode.value) return
-        if (res && Array.isArray(res.topK) && res.topK.length > 0) {
-          store.setLiveNeuralPredictions(res.topK, Math.min(30, framesToSend.length))
-          const top = res.topK[0]
-          store.confirmNeuralPrediction(top, res.latencyMs)
-          videoStatusText.value = `Detected: ${top.english} (${Math.round(top.confidence * 100)}%)`
-        } else {
-          videoStatusText.value = 'No prediction returned — check local AI server.'
-        }
-      } catch (err) {
-        videoStatusText.value = `Prediction error: ${err?.message || 'failed'}`
-      } finally {
-        videoAnalyzing.value = false
-      }
-    } else if (clipFrames126.length < 4) {
-      videoStatusText.value = 'No hands detected in clip — try a clearer front-facing ASL video.'
-    } else if (!useNeural) {
-      videoStatusText.value = 'Local 347-class AI server is offline — click Reconnect.'
-    }
-  }
-
-  if (!videoTestMode.value) return
-
-  if (videoQueueIndex.value + 1 < videoQueue.value.length) {
-    videoNextTimer = setTimeout(() => {
-      if (videoTestMode.value) {
-        playVideoAtIndex(videoQueueIndex.value + 1)
-      }
-    }, 400)
-  } else if (store.pendingSigns.length > 0 && !store.isFinalizingSentence) {
-    videoStatusText.value =
-      videoQueue.value.length > 1
-        ? `All ${videoQueue.value.length} clips done — translating full sentence…`
-        : `${videoStatusText.value} · Translating to Ilocano…`
-    videoNextTimer = setTimeout(() => {
-      if (videoTestMode.value && store.pendingSigns.length > 0) {
-        store.finalizeSentence()
-      }
-    }, 650)
-  }
-}
-
-function replayVideoQueue() {
-  if (!videoTestMode.value || videoQueue.value.length === 0) return
-  store.clearOutput()
-  playVideoAtIndex(0)
-}
-
-function exitVideoTestMode(enableWebcam = true) {
-  if (videoNextTimer) {
-    clearTimeout(videoNextTimer)
-    videoNextTimer = null
-  }
-  videoTestMode.value = false
-  videoPlaying.value = false
-  videoAnalyzing.value = false
-  videoStatusText.value = ''
-  clipFrames126 = []
-  clipLockedAnySign = false
-  isLongContinuousClip = false
-  if (videoEl.value) {
-    try {
-      videoEl.value.pause()
-    } catch {
-      // ignore
-    }
-    videoEl.value.removeAttribute('src')
-    videoEl.value.load()
-  }
-  revokeVideoQueue()
-  clearOverlay()
-  raw126Buffer = []
-  voteBuffer = []
-  store.setLiveNeuralPredictions([], 0)
-
-  if (enableWebcam) {
-    store.sensorEnabled = true
-    startSensor()
-  }
 }
 
 function tickSensor() {
@@ -890,77 +644,6 @@ function tickSensor() {
   const video = videoEl.value
 
   if (
-    videoTestMode.value &&
-    videoPlaying.value &&
-    store.trackerStatus === 'ready' &&
-    video &&
-    video.readyState >= 2 &&
-    video.videoWidth > 0 &&
-    !video.paused &&
-    !video.ended &&
-    video.currentTime !== lastVideoTime
-  ) {
-    lastVideoTime = video.currentTime
-    const detectTs = Math.max(lastDetectTimestamp + 1, Math.round(now))
-    lastDetectTimestamp = detectTs
-
-    const t0 = performance.now()
-    let result = null
-    try {
-      result = handTrackerService.detectForVideo(video, detectTs)
-    } catch {
-      result = null
-    }
-    poseFrameCounter += 1
-    if (handTrackerService.poseReady && (poseFrameCounter % 2 === 1 || !cachedPoseLandmarks)) {
-      try {
-        const poseRes = handTrackerService.detectPoseForVideo(video, detectTs)
-        cachedPoseLandmarks = poseRes?.landmarks?.[0] || cachedPoseLandmarks
-      } catch {
-        // ignore transient pose errors
-      }
-    }
-    const infMs = performance.now() - t0
-    smoothedLatencyMs = smoothedLatencyMs === 0 ? infMs : smoothedLatencyMs * 0.8 + infMs * 0.2
-
-    frameTimestamps.push(now)
-    while (frameTimestamps.length > 0 && now - frameTimestamps[0] > 1000) {
-      frameTimestamps.shift()
-    }
-    const currentFps = frameTimestamps.length
-    const hands = result?.landmarks || []
-    const useNeural = store.settings.useNeuralBackend && store.neuralStatus === 'connected'
-
-    drawLandmarks(hands, result?.handednesses, video, cachedPoseLandmarks)
-
-    if (hands.length > 0) {
-      const frame147 = extract147Frame(hands, result?.handednesses, cachedPoseLandmarks)
-      clipFrames126.push(frame147)
-
-      if (isLongContinuousClip && useNeural) {
-        raw126Buffer.push(frame147)
-        if (raw126Buffer.length > 30) {
-          raw126Buffer.shift()
-        }
-        if (raw126Buffer.length >= 14 && now - lastNeuralCallMs >= 240 && !neuralModelService.inFlight) {
-          lastNeuralCallMs = now
-          runNeuralInference(raw126Buffer.slice(), hands.length, currentFps)
-        }
-      } else if (now - lastStoreSyncMs > 90) {
-        lastStoreSyncMs = now
-        store.setLiveNeuralPredictions(store.liveTopPredictions, Math.min(30, clipFrames126.length))
-        store.updateLiveTrackingState({
-          handsCount: hands.length,
-          candidate: null,
-          gestureCue: `Video tracking (${clipFrames126.length} frames)…`,
-          progress: Math.min(1, clipFrames126.length / 30),
-          measuredFps: currentFps,
-          measuredLatency: Math.round(smoothedLatencyMs),
-        })
-      }
-    }
-  } else if (
-    !videoTestMode.value &&
     store.sensorEnabled &&
     store.webcamActive &&
     store.isDetectionActive &&
@@ -1210,7 +893,6 @@ function tickSensor() {
 watch(
   () => store.sensorEnabled,
   (enabled) => {
-    if (videoTestMode.value) return
     if (enabled) startSensor()
     else stopSensor()
   }
@@ -1224,8 +906,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (videoNextTimer) clearTimeout(videoNextTimer)
-  revokeVideoQueue()
   stopSensor()
   if (animFrameId) cancelAnimationFrame(animFrameId)
 })
@@ -1233,28 +913,10 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="flex flex-col h-full min-h-0 app-surface border rounded-2xl overflow-hidden shadow-sm">
-    <!-- Hidden File Picker for Test Video Upload (.mp4 / .webm / .mov, single or multi-clip sentence) -->
-    <input
-      ref="fileInputEl"
-      type="file"
-      accept="video/*"
-      multiple
-      class="hidden"
-      @change="handleVideoFilesSelected"
-    />
-
-    <!-- Webcam / Test Video Header Strip -->
+    <!-- Live Webcam Header Strip -->
     <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-theme app-surface-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <span
-          v-if="videoTestMode"
-          class="inline-flex items-center gap-1.5 rounded-full border border-sky-500/45 bg-sky-500/15 text-sky-300 px-2.5 py-0.5 text-xs font-semibold shrink-0"
-        >
-          <Film class="w-3 h-3" />
-          <span>Test Video</span>
-        </span>
-        <span
-          v-else
           class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold shrink-0"
           :class="
             store.webcamActive && store.isDetectionActive
@@ -1270,14 +932,7 @@ onBeforeUnmount(() => {
         </span>
 
         <span
-          v-if="videoTestMode && videoQueue.length > 0"
-          class="text-[11px] font-mono text-secondary-theme truncate"
-          :title="activeVideoName"
-        >
-          {{ videoQueueIndex + 1 }}/{{ videoQueue.length }} · {{ activeVideoName }}
-        </span>
-        <span
-          v-else-if="store.webcamActive"
+          v-if="store.webcamActive"
           class="text-[11px] font-mono text-secondary-theme truncate"
         >
           {{ store.fps }} FPS · {{ store.detectedHandsCount }} {{ store.detectedHandsCount === 1 ? 'hand' : 'hands' }}
@@ -1286,7 +941,7 @@ onBeforeUnmount(() => {
 
       <div class="flex items-center gap-1.5 shrink-0">
         <select
-          v-if="!videoTestMode && videoDevices.length > 1"
+          v-if="videoDevices.length > 1"
           v-model="selectedDeviceId"
           @change="handleCameraChange"
           title="Select Webcam"
@@ -1300,28 +955,6 @@ onBeforeUnmount(() => {
             {{ dev.label || `Camera ${idx + 1}` }}
           </option>
         </select>
-
-        <button
-          type="button"
-          @click="triggerVideoUpload"
-          title="Upload one or more ASL videos (.mp4/.webm) to test recognition & sentence translation"
-          class="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-sky-500/40 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 text-xs font-semibold transition active:scale-95 cursor-pointer"
-        >
-          <Upload class="w-3.5 h-3.5" />
-          <span class="hidden sm:inline">{{ videoTestMode ? 'New Video' : 'Test Video' }}</span>
-        </button>
-
-        <button
-          v-if="videoTestMode && videoQueue.length > 0"
-          type="button"
-          @click="replayVideoQueue"
-          :disabled="videoPlaying || videoAnalyzing"
-          title="Replay uploaded video(s)"
-          class="flex items-center gap-1 h-8 px-2.5 rounded-xl border border-teal-500/40 bg-teal-500/15 text-teal-300 hover:bg-teal-500/25 text-xs font-semibold transition active:scale-95 cursor-pointer disabled:opacity-40"
-        >
-          <RotateCcw class="w-3.5 h-3.5" />
-          <span class="hidden md:inline">Replay</span>
-        </button>
 
         <button
           type="button"
@@ -1339,7 +972,6 @@ onBeforeUnmount(() => {
         </button>
 
         <button
-          v-if="!videoTestMode"
           type="button"
           @click="store.toggleDetection"
           :disabled="!store.webcamActive"
@@ -1356,18 +988,6 @@ onBeforeUnmount(() => {
         </button>
 
         <button
-          v-if="videoTestMode"
-          type="button"
-          @click="exitVideoTestMode(true)"
-          title="Switch back to Live Webcam"
-          class="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold transition active:scale-95 cursor-pointer"
-        >
-          <Camera class="w-3.5 h-3.5" />
-          <span class="hidden sm:inline">Live Cam</span>
-        </button>
-
-        <button
-          v-else
           type="button"
           @click="toggleWebcam"
           :title="store.sensorEnabled ? 'Turn Off Webcam' : 'Turn On Webcam'"
@@ -1379,54 +999,24 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Live Mirrored Video (or Unmirrored Uploaded Test Video) + MediaPipe Hand Landmark Canvas -->
+    <!-- Live Mirrored Video + MediaPipe Hand & Pose Landmark Canvas -->
     <div class="relative flex-1 min-h-[240px] bg-black flex items-center justify-center overflow-hidden">
       <video
         ref="videoEl"
         autoplay
         playsinline
         muted
-        @ended="handleVideoEnded"
-        class="w-full h-full"
-        :class="[
-          videoTestMode ? 'object-contain' : 'object-cover -scale-x-100',
-          { 'opacity-20': !videoTestMode && (!store.webcamActive || !store.isDetectionActive) },
-        ]"
+        class="w-full h-full object-cover -scale-x-100"
+        :class="{ 'opacity-20': !store.webcamActive || !store.isDetectionActive }"
       />
       <canvas
         ref="canvasEl"
-        class="absolute inset-0 w-full h-full pointer-events-none"
-        :class="videoTestMode ? 'object-contain' : 'object-cover -scale-x-100'"
+        class="absolute inset-0 w-full h-full pointer-events-none object-cover -scale-x-100"
       />
-
-      <!-- Floating Status Pill over Uploaded Test Video -->
-      <div
-        v-if="videoTestMode"
-        class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none"
-      >
-        <div
-          class="inline-flex items-center gap-1.5 rounded-full bg-black/75 backdrop-blur-md border border-sky-400/30 px-3 py-1 text-xs font-semibold text-white"
-        >
-          <Film
-            class="w-3.5 h-3.5"
-            :class="videoPlaying || videoAnalyzing ? 'text-sky-400 animate-pulse' : 'text-emerald-400'"
-          />
-          <span>
-            {{ videoStatusText || 'Upload 1 or more ASL clips (.mp4) to test' }}
-          </span>
-        </div>
-
-        <span
-          v-if="store.latencyMs > 0"
-          class="rounded-full bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-mono text-teal-300"
-        >
-          {{ store.latencyMs }} ms
-        </span>
-      </div>
 
       <!-- Floating Live Gesture Status Pill over Webcam -->
       <div
-        v-else-if="store.webcamActive && store.isDetectionActive"
+        v-if="store.webcamActive && store.isDetectionActive"
         class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none"
       >
         <div
@@ -1478,7 +1068,7 @@ onBeforeUnmount(() => {
 
       <!-- Camera Off / Permission Prompt Overlay -->
       <div
-        v-if="!videoTestMode && !store.webcamActive"
+        v-if="!store.webcamActive"
         class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-slate-950/85"
       >
         <div class="w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-500/35 flex items-center justify-center mb-3 text-teal-400">
@@ -1495,20 +1085,12 @@ onBeforeUnmount(() => {
           >
             Enable Webcam
           </button>
-          <button
-            type="button"
-            @click="triggerVideoUpload"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-sky-400/50 bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-bold transition active:scale-95 cursor-pointer"
-          >
-            <Upload class="w-3.5 h-3.5" />
-            <span>Upload Test Video</span>
-          </button>
         </div>
       </div>
 
       <!-- Paused Overlay -->
       <div
-        v-else-if="!videoTestMode && !store.isDetectionActive"
+        v-else-if="!store.isDetectionActive"
         class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px]"
       >
         <span class="px-4 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-bold text-amber-300">

@@ -18,31 +18,15 @@ const store = useSignovaStore()
   <header class="app-surface border-b h-14 px-4 flex items-center justify-between gap-3 shrink-0 select-none">
     <!-- Brand -->
     <div class="flex items-center gap-2.5 min-w-0">
-      <div
-        class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-        style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)"
-      >
-        <svg viewBox="0 0 28 28" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 14V7.5a1.25 1.25 0 0 1 2.5 0V12" />
-          <path d="M11.5 11.5V6.5a1.25 1.25 0 0 1 2.5 0V12" />
-          <path d="M14 12V8a1.25 1.25 0 0 1 2.5 0v6.5" />
-          <path d="M9 13.5l-1.6-1.4a1.2 1.2 0 0 0-1.7 1.7l3.2 4.5A5 5 0 0 0 13 20.5h1a5 5 0 0 0 5-5V12" />
-          <path d="M22 9.5a5 5 0 0 1 0 7" stroke-opacity="0.85" />
-          <path d="M24.5 7.5a8 8 0 0 1 0 11" stroke-opacity="0.55" />
-        </svg>
-      </div>
-      <div class="leading-tight truncate">
-        <div class="flex items-center gap-2">
-          <span class="font-bold tracking-wide text-primary-theme text-base">
-            SIGNOVA
-          </span>
-          <span
-            class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md border"
-            style="background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent)"
-          >
-            English + Ilocano TTS
-          </span>
-        </div>
+      <img
+        src="/signova-logo.png"
+        alt="SIGNOVA Logo"
+        class="w-10 h-10 rounded-xl object-contain shrink-0 shadow-sm"
+      />
+      <div class="leading-tight min-w-0 truncate">
+        <span class="font-bold tracking-wide text-primary-theme text-sm sm:text-base truncate block">
+          SIGNOVA: <span class="font-semibold text-secondary-theme">An AI system for translating ASL into spoken Ilocano</span>
+        </span>
       </div>
     </div>
 
