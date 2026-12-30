@@ -1,155 +1,155 @@
-SIGNOVA v11 2-Model Ensemble (ResBiRNN + Conformer) 136-Class Test Report (3-Crop TTA)
+SIGNOVA v12 (+Drive /asl) 2-Model Ensemble (ResBiRNN + Conformer) 136-Class Test Report (3-Crop TTA)
 ========================================================================
 Classes:            136
 Feature Dim:        531 (Hands + Pose + PalmOrient/Curl/Accel/FaceZones)
 Val samples:        3079
-Top-1 Acc:          90.68%
-Top-5 Acc:          97.76%
-Model A (ResBiRNN): Top-1 87.76% | Top-5 97.79%
-Model B (Conformer):Top-1 90.06% | Top-5 97.43%
-Dynamic 100 (All):  Top-1 88.40% | Top-5 97.05% (n=2173)
-GISLR Pose+Hands:   Top-1 88.20% | Top-5 97.15% (n=1297)
-WLASL Pose+Hands:   Top-1 78.52% | Top-5 91.85% (n=135)
-ASL-Citizen/Custom: Top-1 90.55% | Top-5 97.84% (n=741)
-ASL A-Z & 0-9:      Top-1 96.14% | Top-5 99.45% (n=906)
+Top-1 Acc:          90.61%
+Top-5 Acc:          97.89%
+Model A (ResBiRNN): Top-1 87.82% | Top-5 97.69%
+Model B (Conformer):Top-1 90.03% | Top-5 97.34%
+Dynamic 100 (All):  Top-1 88.45% | Top-5 97.24% (n=2173)
+GISLR Pose+Hands:   Top-1 88.74% | Top-5 97.30% (n=1297)
+WLASL Pose+Hands:   Top-1 77.78% | Top-5 93.33% (n=135)
+ASL-Citizen/Custom: Top-1 89.88% | Top-5 97.84% (n=741)
+ASL A-Z & 0-9:      Top-1 95.81% | Top-5 99.45% (n=906)
 
               precision    recall  f1-score   support
 
            0       0.77      1.00      0.87        10
            1       0.94      1.00      0.97        16
-           2       0.81      1.00      0.90        13
+           2       0.75      0.92      0.83        13
            3       1.00      1.00      1.00        17
            4       1.00      0.94      0.97        18
            5       0.95      1.00      0.97        18
-           6       0.76      0.93      0.84        14
-           7       1.00      1.00      1.00        16
+           6       0.72      0.93      0.81        14
+           7       0.94      1.00      0.97        16
            8       1.00      1.00      1.00        16
            9       1.00      1.00      1.00        18
            a       1.00      1.00      1.00        22
            b       1.00      1.00      1.00        34
-         bad       0.91      0.78      0.84        27
+         bad       0.91      0.74      0.82        27
     bathroom       1.00      1.00      1.00        11
      because       0.83      0.96      0.89        26
-         bed       0.96      0.87      0.92        31
-      better       1.00      0.80      0.89        25
+         bed       1.00      0.87      0.93        31
+      better       1.00      0.84      0.91        25
         book       1.00      0.74      0.85        27
-     brother       0.92      0.74      0.82        31
-         bye       0.81      0.75      0.78        28
+     brother       0.96      0.74      0.84        31
+         bye       0.79      0.93      0.85        28
            c       0.96      1.00      0.98        26
- callonphone       1.00      0.81      0.89        21
-         can       0.88      0.82      0.85        28
-         car       0.91      0.97      0.94        31
-       chair       0.92      0.85      0.88        26
-       child       0.84      0.84      0.84        32
-       close       0.95      0.84      0.89        25
+ callonphone       1.00      0.76      0.86        21
+         can       0.88      0.79      0.83        28
+         car       0.91      1.00      0.95        31
+       chair       0.88      0.85      0.86        26
+       child       0.88      0.72      0.79        32
+       close       1.00      0.84      0.91        25
         come       0.89      1.00      0.94         8
-           d       1.00      0.97      0.99        36
+           d       0.97      0.97      0.97        36
          dad       0.91      1.00      0.95        31
       doctor       0.88      0.78      0.82         9
        drink       0.96      0.83      0.89        30
            e       0.96      0.92      0.94        24
-         eat       0.88      0.78      0.82         9
+         eat       0.78      0.78      0.78         9
       excuse       1.00      0.75      0.86         8
            f       1.00      0.97      0.99        39
       family       1.00      1.00      1.00        10
         find       0.96      0.93      0.95        28
-        fine       0.91      0.95      0.93        21
+        fine       0.90      0.90      0.90        21
       finish       0.95      0.84      0.89        25
         food       1.00      0.90      0.95        21
       friend       1.00      1.00      1.00         9
            g       1.00      0.97      0.98        32
         give       0.81      0.72      0.76        18
-          go       0.64      0.70      0.67        23
-        good       0.67      0.60      0.63        10
+          go       0.84      0.70      0.76        23
+        good       0.64      0.70      0.67        10
            h       0.97      1.00      0.98        32
        happy       0.93      0.96      0.95        27
         have       0.94      1.00      0.97        32
-      haveto       0.91      0.87      0.89        23
-       hello       0.96      0.89      0.93        28
+      haveto       0.95      0.91      0.93        23
+       hello       0.96      0.86      0.91        28
         help       0.91      1.00      0.95        10
      hesheit       0.87      0.83      0.85        24
-        home       0.93      0.93      0.93        30
-    hospital       0.91      1.00      0.95        10
+        home       0.94      0.97      0.95        30
+    hospital       1.00      1.00      1.00        10
       hungry       1.00      0.93      0.96        29
-        hurt       0.89      0.57      0.70        28
+        hurt       0.84      0.57      0.68        28
            i       1.00      1.00      1.00        32
-    iloveyou       0.93      1.00      0.96        26
+    iloveyou       0.93      0.96      0.94        26
            j       1.00      0.96      0.98        25
-           k       1.00      1.00      1.00        38
+           k       1.00      0.97      0.99        38
         know       1.00      1.00      1.00         9
            l       1.00      0.97      0.99        38
         like       1.00      0.96      0.98        28
-      listen       0.61      0.96      0.75        23
-        look       0.79      0.95      0.86        20
+      listen       0.62      0.91      0.74        23
+        look       0.87      1.00      0.93        20
         love       1.00      1.00      1.00         9
-           m       0.81      0.81      0.81        16
-         mad       0.96      0.84      0.90        31
-        make       0.90      0.88      0.89        32
+           m       0.76      0.81      0.79        16
+         mad       0.88      0.94      0.91        31
+        make       0.96      0.84      0.90        32
          man       1.00      0.93      0.96        28
     medicine       0.88      0.78      0.82         9
-        milk       0.92      0.79      0.85        29
+        milk       0.96      0.83      0.89        29
       minemy       0.90      0.90      0.90        21
          mom       0.90      0.93      0.92        29
      morning       0.78      0.96      0.86        26
-           n       0.83      0.71      0.77        14
-        name       0.80      0.89      0.84         9
+           n       0.77      0.71      0.74        14
+        name       0.73      0.89      0.80         9
         need       1.00      0.89      0.94         9
-       night       0.83      0.83      0.83        29
+       night       0.77      0.79      0.78        29
           no       1.00      1.00      1.00        20
-         not       1.00      0.88      0.93        32
-         now       0.84      0.90      0.87        29
-           o       0.92      0.88      0.90        26
-        open       0.85      0.97      0.90        29
+         not       1.00      0.91      0.95        32
+         now       0.82      0.79      0.81        29
+           o       0.96      0.88      0.92        26
+        open       0.90      0.97      0.93        29
            p       0.93      0.97      0.95        29
       person       0.90      0.90      0.90        30
-      please       0.89      0.97      0.93        32
+      please       0.91      1.00      0.96        32
       police       0.94      0.94      0.94        18
            q       0.95      0.90      0.93        21
-       quiet       0.88      0.88      0.88        24
+       quiet       0.91      0.88      0.89        24
            r       0.94      1.00      0.97        32
         read       1.00      0.97      0.98        29
-           s       0.96      0.96      0.96        23
+           s       1.00      0.96      0.98        23
          sad       0.93      0.93      0.93        30
       school       0.67      0.89      0.76         9
-         see       1.00      0.81      0.89        26
-        sick       0.96      0.92      0.94        25
-      sister       0.62      0.56      0.59         9
+         see       1.00      0.88      0.94        26
+        sick       0.92      0.96      0.94        25
+      sister       0.75      0.67      0.71         9
          sit       0.64      0.78      0.70         9
-       sleep       0.83      0.58      0.68        26
-      sleepy       0.61      0.81      0.69        21
+       sleep       0.78      0.69      0.73        26
+      sleepy       0.67      0.67      0.67        21
        sorry       0.91      1.00      0.95        10
-        stop       1.00      0.78      0.88         9
-       store       0.63      0.94      0.76        18
+        stop       0.78      0.78      0.78         9
+       store       0.53      0.94      0.68        18
            t       0.95      0.95      0.95        19
        table       1.00      0.97      0.98        32
-        talk       0.84      0.87      0.86        31
-     teacher       1.00      1.00      1.00         9
-    thankyou       0.77      0.91      0.83        33
-     thirsty       0.82      1.00      0.90        23
-        time       0.90      0.96      0.93        27
+        talk       0.85      0.90      0.88        31
+     teacher       0.90      1.00      0.95         9
+    thankyou       0.76      0.85      0.80        33
+     thirsty       0.85      1.00      0.92        23
+        time       0.87      0.96      0.91        27
        tired       1.00      1.00      1.00         9
-       today       0.67      0.60      0.63        10
-    tomorrow       0.86      0.78      0.82        23
+       today       0.50      0.60      0.55        10
+    tomorrow       0.90      0.78      0.84        23
            u       1.00      0.94      0.97        35
-  understand       1.00      1.00      1.00        10
-           v       1.00      0.91      0.95        33
-           w       0.93      0.88      0.90        32
-        wait       0.83      0.89      0.86        28
-        wake       0.87      1.00      0.93        20
+  understand       0.91      1.00      0.95        10
+           v       0.97      0.91      0.94        33
+           w       0.93      0.84      0.89        32
+        wait       0.80      0.86      0.83        28
+        wake       0.83      1.00      0.91        20
         want       0.56      0.56      0.56         9
-       water       0.95      0.95      0.95        22
-     welcome       0.90      1.00      0.95         9
+       water       0.91      0.95      0.93        22
+     welcome       0.89      0.89      0.89         9
         weus       0.90      0.96      0.93        28
-        what       0.64      0.64      0.64        11
-       where       0.97      0.97      0.97        29
-         who       0.83      1.00      0.91        25
-         why       0.84      0.93      0.89        29
+        what       0.70      0.64      0.67        11
+       where       0.88      0.97      0.92        29
+         who       0.86      1.00      0.93        25
+         why       0.90      0.90      0.90        29
         work       0.82      1.00      0.90         9
            x       0.96      0.93      0.95        28
            y       1.00      1.00      1.00        31
          yes       0.91      0.77      0.83        26
-   yesterday       0.76      0.96      0.85        26
-    yourself       0.81      0.91      0.86        23
+   yesterday       0.81      0.96      0.88        26
+    yourself       0.84      0.91      0.88        23
            z       1.00      1.00      1.00        33
 
     accuracy                           0.91      3079
@@ -159,23 +159,23 @@ weighted avg       0.91      0.91      0.91      3079
 
 Top 20 Most-Confused Sign Pairs (True -> Predicted):
 ----------------------------------------------------
-  sleep          -> sleepy         (8x)
   hurt           -> listen         (8x)
+  now            -> today          (6x)
+  sleepy         -> sleep          (5x)
+  brother        -> store          (5x)
+  sleep          -> sleepy         (5x)
+  child          -> store          (5x)
+  w              -> 6              (5x)
+  thankyou       -> good           (4x)
   finish         -> bye            (4x)
-  brother        -> store          (4x)
-  see            -> look           (4x)
+  bad            -> thankyou       (4x)
   chair          -> sit            (4x)
-  w              -> 6              (4x)
-  thankyou       -> good           (3x)
-  sleepy         -> sleep          (3x)
   drink          -> yesterday      (3x)
-  not            -> tomorrow       (3x)
-  can            -> go             (3x)
-  better         -> morning        (3x)
   yes            -> night          (3x)
   go             -> because        (3x)
   tomorrow       -> wake           (3x)
-  bad            -> thankyou       (3x)
-  talk           -> quiet          (3x)
-  book           -> open           (3x)
+  callonphone    -> name           (3x)
+  want           -> wait           (3x)
   today          -> now            (3x)
+  m              -> n              (3x)
+  n              -> m              (3x)
