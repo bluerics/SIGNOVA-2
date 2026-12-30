@@ -41,8 +41,12 @@ GLOSS_NORMALIZE: dict[str, str] = {
     "hesheit": "he",
     "icecream": "ice cream",
     "iloveyou": "i love you",
+    "i_love_you": "i love you",
+    "i-love-you": "i love you",
     "minemy": "i",
     "thankyou": "thank you",
+    "thank_you": "thank you",
+    "oh_i_see": "oh i see",
     "weus": "we",
     "owie": "hurt",
     "shhh": "be quiet",
@@ -227,10 +231,13 @@ PHRASE_SHORTCUTS: dict[tuple[str, ...], tuple[str, str]] = {
     ("i", "need", "doctor"): ("I need a doctor.", "Masapulko ti doktor."),
     ("i", "need", "medicine"): ("I need medicine.", "Masapulko ti agas."),
     ("i", "love", "yourself"): ("I love you!", "Ay-ayatenka!"),
+    ("i", "love", "you"): ("I love you!", "Ay-ayatenka!"),
     ("i love you",): ("I love you!", "Ay-ayatenka!"),
     ("i love you", "mother"): ("I love you, Mother!", "Ay-ayatenka, Nanang!"),
     ("i love you", "father"): ("I love you, Father!", "Ay-ayatenka, Tatang!"),
     ("i love you", "family"): ("I love you, family!", "Ay-ayatenkayo, pamiliak!"),
+    ("i love you", "friend"): ("I love you, friend!", "Ay-ayatenka, gayyem!"),
+    ("oh i see",): ("Oh, I see.", "Ay, kasta gayam."),
     ("hello", "friend"): ("Hello, friend!", "Kumusta, gayyem!"),
     ("sorry",): ("I am sorry.", "Pakawanennak."),
     ("excuse me",): ("Excuse me.", "Dispensarennak."),
@@ -286,7 +293,7 @@ def _clean_tokens(raw_glosses: list[str]) -> list[str]:
 
     tokens: list[str] = []
     for m in merged:
-        t = re.sub(r"\s+", " ", m).strip()
+        t = re.sub(r"\s+", " ", m.replace("_", " ")).strip()
         if not t:
             continue
         t = GLOSS_NORMALIZE.get(t, t)
@@ -617,8 +624,12 @@ def glosses_to_english(raw_glosses: list[str]) -> tuple[str, str | None]:
             sent = f"{', '.join(prefix_parts)}, {sent}"
         return _format_sentence(sent), None
 
-    # Case C: General noun/phrase fallback
-    sent = f"{'please ' if has_please else ''}{subj_str} {'not ' if negated else ''}{' '.join(pred)}".strip()
+    # Case C: General noun/phrase fallback (avoid duplicating "I" when phrase already starts with "i ")
+    pred_str = " ".join(pred).strip()
+    if subj_str == "i" and re.match(r"^i\b", pred_str, re.I):
+        sent = f"{'please ' if has_please else ''}{'not ' if negated else ''}{pred_str}".strip()
+    else:
+        sent = f"{'please ' if has_please else ''}{subj_str} {'not ' if negated else ''}{pred_str}".strip()
     if time_suffix:
         sent += " " + " ".join(time_suffix)
     if prefix_parts:

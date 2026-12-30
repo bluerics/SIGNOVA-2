@@ -211,14 +211,29 @@ export const useSignovaStore = defineStore('signova', () => {
     history.value = []
   }
 
+  let backendRetryTimer = null
   async function refreshNeuralBackend() {
-    neuralStatus.value = 'checking'
+    if (neuralStatus.value !== 'connected') {
+      neuralStatus.value = 'checking'
+    }
     const data = await neuralModelService.checkHealth()
     neuralStatus.value = neuralModelService.status
     neuralHealth.value = data
     neuralError.value = neuralModelService.error
     if (neuralModelService.labels.length > 0) {
       neuralLabels.value = neuralModelService.labels
+    }
+    // Auto-retry every 3s while the local AI + Native Ilocano TTS server is warming up
+    if (neuralStatus.value !== 'connected') {
+      if (!backendRetryTimer && typeof window !== 'undefined') {
+        backendRetryTimer = window.setTimeout(() => {
+          backendRetryTimer = null
+          refreshNeuralBackend()
+        }, 3000)
+      }
+    } else if (backendRetryTimer) {
+      clearTimeout(backendRetryTimer)
+      backendRetryTimer = null
     }
     return data
   }

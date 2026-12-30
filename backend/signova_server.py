@@ -47,6 +47,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from tensorflow import keras
 
+from backend.ilocano_tts import NativeIlocanoTTS, preprocess_ilocano_for_fil_tts
 from backend.sentence_translator import SentenceTranslator
 
 try:
@@ -56,6 +57,7 @@ except ImportError:
 
 MODEL_PATH = MODELS_DIR / "signova_unified.keras"
 CONFORMER_MODEL_PATH = MODELS_DIR / "signova_conformer.keras"
+MMS_ILO_DIR = MODELS_DIR / "mms_tts_ilo"
 LABELS_PATH = MODELS_DIR / "signova_unified_labels.json"
 REPORT_PATH = MODELS_DIR / "evaluation_report.txt"
 CURVES_PATH = MODELS_DIR / "training_curves.png"
@@ -89,7 +91,9 @@ GLOSS_DISPLAY_MAP: dict[str, str] = {
 }
 
 TTS_VOICES: dict[str, str] = {
-    "ilo_female": "fil-PH-BlessicaNeural",
+    "ilo_native": "facebook/mms-tts-ilo",
+    "ilo_female": "facebook/mms-tts-ilo",
+    "ilo_blessica": "fil-PH-BlessicaNeural",
     "ilo_male": "fil-PH-AngeloNeural",
     "en_female": "en-US-AriaNeural",
     "en_male": "en-US-GuyNeural",
@@ -565,11 +569,13 @@ class SignovaEngine:
 
 engine = SignovaEngine()
 sentence_translator = SentenceTranslator()
+native_ilocano_tts = NativeIlocanoTTS(MMS_ILO_DIR)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     engine.load()
+    native_ilocano_tts.load()
     yield
 
 
@@ -625,7 +631,9 @@ def get_health() -> dict[str, Any]:
         "valTop1Acc": engine.report_meta.get("top1_acc"),
         "valTop5Acc": engine.report_meta.get("top5_acc"),
         "valSamples": engine.report_meta.get("val_samples"),
-        "ttsAvailable": edge_tts is not None,
+        "ttsAvailable": native_ilocano_tts.available or (edge_tts is not None),
+        "ttsEngine": "facebook/mms-tts-ilo (offline native Ilocano)" if native_ilocano_tts.available else "edge-tts (fil-PH)",
+        "nativeIlocanoTts": native_ilocano_tts.available,
         "ttsVoices": TTS_VOICES,
     }
 
@@ -672,22 +680,66 @@ def post_translate_sentence(req: SentenceTranslateRequest) -> dict[str, Any]:
 
 @app.post("/api/tts")
 async def post_tts(req: TtsRequest):
-    if edge_tts is None:
-        raise HTTPException(status_code=503, detail="edge-tts is not installed on the server.")
-
     cleaned = req.text.strip()
-    voice_name = TTS_VOICES.get(req.voice, TTS_VOICES["ilo_female"])
-    rate_pct = int(round((req.rate - 1.0) * 100))
+    requested_voice = (req.voice or "ilo_native").strip().lower()
+    use_native_ilo = (
+        requested_voice in ("ilo_native", "ilo_female", "ilo")
+        and native_ilocano_tts.available
+    )
+
+    if use_native_ilo:
+        cache_key = hashlib.sha256(f"mms-ilo|{req.rate:.2f}|{cleaned}".encode("utf-8")).hexdigest()
+        cached = engine.tts_cache.get(cache_key)
+        if cached is not None:
+            engine.tts_cache.move_to_end(cache_key)
+            return Response(
+                content=cached,
+                media_type="audio/wav",
+                headers={"X-TTS-Cache": "HIT", "X-TTS-Engine": "mms-tts-ilo"},
+            )
+        try:
+            wav_bytes = native_ilocano_tts.synthesize_wav(cleaned, rate=req.rate)
+            engine.tts_cache[cache_key] = wav_bytes
+            if len(engine.tts_cache) > 256:
+                engine.tts_cache.popitem(last=False)
+            return Response(
+                content=wav_bytes,
+                media_type="audio/wav",
+                headers={"X-TTS-Cache": "MISS", "X-TTS-Engine": "mms-tts-ilo"},
+            )
+        except Exception as exc_mms:
+            print(f"[SIGNOVA] MMS-TTS fallback to edge-tts: {exc_mms}")
+
+    if edge_tts is None:
+        raise HTTPException(status_code=503, detail="No TTS engine available on server.")
+
+    fallback_map = {
+        "ilo_native": "fil-PH-BlessicaNeural",
+        "ilo_female": "fil-PH-BlessicaNeural",
+        "ilo_blessica": "fil-PH-BlessicaNeural",
+        "ilo_male": "fil-PH-AngeloNeural",
+        "en_female": "en-US-AriaNeural",
+        "en_male": "en-US-GuyNeural",
+    }
+    voice_name = fallback_map.get(requested_voice, "fil-PH-BlessicaNeural")
+    is_ilo_voice = voice_name.startswith("fil-PH")
+    spoken_text = preprocess_ilocano_for_fil_tts(cleaned) if is_ilo_voice else cleaned
+    eff_rate = (req.rate * 0.92) if is_ilo_voice else req.rate
+    rate_pct = int(round((eff_rate - 1.0) * 100))
     rate_str = f"{rate_pct:+d}%"
 
-    cache_key = hashlib.sha256(f"{voice_name}|{rate_str}|{cleaned}".encode("utf-8")).hexdigest()
+    cache_key = hashlib.sha256(f"{voice_name}|{rate_str}|{spoken_text}".encode("utf-8")).hexdigest()
     cached = engine.tts_cache.get(cache_key)
     if cached is not None:
         engine.tts_cache.move_to_end(cache_key)
-        return Response(content=cached, media_type="audio/mpeg", headers={"X-TTS-Cache": "HIT"})
+        return Response(
+            content=cached,
+            media_type="audio/mpeg",
+            headers={"X-TTS-Cache": "HIT", "X-TTS-Engine": voice_name},
+        )
 
     try:
-        comm = edge_tts.Communicate(cleaned, voice=voice_name, rate=rate_str)
+        comm = edge_tts.Communicate(spoken_text, voice=voice_name, rate=rate_str)
         chunks: list[bytes] = []
         async for chunk in comm.stream():
             if chunk["type"] == "audio":
@@ -700,7 +752,11 @@ async def post_tts(req: TtsRequest):
         if len(engine.tts_cache) > 256:
             engine.tts_cache.popitem(last=False)
 
-        return Response(content=audio_bytes, media_type="audio/mpeg", headers={"X-TTS-Cache": "MISS"})
+        return Response(
+            content=audio_bytes,
+            media_type="audio/mpeg",
+            headers={"X-TTS-Cache": "MISS", "X-TTS-Engine": voice_name},
+        )
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Neural TTS unavailable: {exc}") from exc
 

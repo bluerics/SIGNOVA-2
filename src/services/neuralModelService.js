@@ -131,7 +131,7 @@ class NeuralModelService {
     if (this.status !== 'connected' || !this.health?.ttsAvailable) return null
     try {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 5000)
+      const timer = setTimeout(() => controller.abort(), 12000)
       const res = await fetch(`${API_BASE}/tts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
